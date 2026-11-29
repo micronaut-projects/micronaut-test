@@ -23,7 +23,13 @@ marked ready for review. Bots never go to Jev. A Renovate pull request gets the 
 description (by default patch T0, minor T1, major T2, and the highest one when it groups several), and any other bot,
 such as micronaut-build's files sync, gets the tier of the path rules alone. Both are listed in ``[bots]``.
 
-Jev is asked once per run, with all three questions in one request, and only when something it reads may have
+The same request can ask a fourth question: which ``type:`` label fits the pull request, a ``choice`` over the
+``[types.criteria]`` of the rules. It is asked only while the pull request has no ``type:`` label that someone other
+than this workflow added, its choice is labelled only when its probability reaches ``[types] min_probability``, and
+``type: breaking`` is never a choice, since it is a T2 label. The workflow only replaces or removes the ``type:``
+labels it added itself. Renovate pull requests get ``[bots.renovate] type`` without Jev, and other bots no type.
+
+Jev is asked once per run, with all its questions in one request, and only when something it reads may have
 changed. The last answer is kept in a workflow artifact with a fingerprint of the title, the description and the set
 of changed files, and reused while the fingerprint matches, so a push that only edits files the pull request already
 changed is not sent again. Without a cached answer, a label change, a reopen, or an edit that leaves the title and
@@ -74,6 +80,9 @@ TIERS = ("T0", "T1", "T2")
 AI_USES = ("none", "assisted", "agent-generated")
 TIER_LABELS = {tier: f"risk-tier: {tier}" for tier in TIERS}
 AI_LABELS = {use: f"ai-use: {use}" for use in AI_USES}
+TYPE_PREFIX = "type: "
+# A type the workflow never sets, whatever the rules say: it is a T2 label, so it stays a maintainer's decision.
+UNSET_TYPES = {"breaking"}
 # The login GITHUB_TOKEN acts as. Labels added by anyone else are reclassifications the script keeps.
 WORKFLOW_ACTOR = "github-actions[bot]"
 
@@ -193,6 +202,19 @@ def validate_rules(rules):
     for update, tier in bots.get("renovate", {}).get("update_tiers", {}).items():
         if tier not in TIERS:
             errors.append(f"[bots.renovate] update_tiers.{update} must be one of {', '.join(TIERS)}")
+    types = rules.get("types", {})
+    criteria = types.get("criteria", {})
+    if not isinstance(criteria, dict) or not all(isinstance(text, str) for text in criteria.values()):
+        errors.append("[types.criteria] must map type names to descriptions")
+    elif UNSET_TYPES & set(criteria):
+        errors.append(f"[types.criteria] cannot offer {', '.join(sorted(UNSET_TYPES & set(criteria)))}: "
+                      f"maintainers set it")
+    if criteria and (not isinstance(types.get("min_probability"), (int, float))
+                     or not 0 < types["min_probability"] <= 1):
+        errors.append("[types] min_probability must be a number above 0 and at most 1")
+    renovate_type = bots.get("renovate", {}).get("type")
+    if renovate_type is not None and (not isinstance(renovate_type, str) or renovate_type in UNSET_TYPES):
+        errors.append("[bots.renovate] type must be a type name other than breaking")
     if errors:
         raise ValueError("Invalid risk tier rules: " + "; ".join(errors))
     return rules
@@ -225,11 +247,11 @@ def file_tier(path, rules):
     return rules["default_tier"]
 
 
-def jev_questions(rules):
-    """The questions sent to Jev, built from the rules: the tier, and whether the change touches public API or breaks
-    users."""
+def jev_questions(rules, ask_type=False):
+    """The questions sent to Jev, built from the rules: the tier, whether the change touches public API or breaks
+    users, and, with ``ask_type`` and type criteria in the rules, which type: label fits it."""
     public_api = rules["public_api"]["description"]
-    return {
+    questions = {
         "tier": {
             "type": "choice",
             "instructions": rules["jev"]["instructions"] + UNTRUSTED,
@@ -248,6 +270,34 @@ def jev_questions(rules):
                             + public_api + UNTRUSTED,
         },
     }
+    criteria = type_criteria(rules)
+    if ask_type and criteria:
+        questions["type"] = {
+            "type": "choice",
+            "instructions": "Which kind of change is this pull request to a Micronaut framework module? Judge from "
+                            "what it changes for users, the files it changes, the title and the description."
+                            + UNTRUSTED,
+            "criteria": criteria,
+        }
+    return questions
+
+
+def type_criteria(rules):
+    """The types Jev may choose from, by name without the "type: " prefix, never one in UNSET_TYPES."""
+    criteria = rules.get("types", {}).get("criteria", {})
+    return {name: text for name, text in criteria.items() if name not in UNSET_TYPES}
+
+
+def jev_type(answer, rules):
+    """The type: label for Jev's type answer and why, or None and why when it is unsure or picked no known type."""
+    choice = answer.get("choice")
+    probability = (answer.get("probabilities") or {}).get(choice, 0)
+    if choice not in type_criteria(rules):
+        return None, f"Jev picked no known type ({choice!r}), so no type: label is set"
+    if probability < rules["types"]["min_probability"]:
+        return None, (f"Jev is unsure of the type ({choice} {probability:.0%}, below "
+                      f"{rules['types']['min_probability']:.0%}), so no type: label is set")
+    return TYPE_PREFIX + choice, f"Jev answered {choice} ({probability:.0%})"
 
 
 def parse_declaration(body):
@@ -351,38 +401,61 @@ def fingerprint(pull_request, files, rules):
     return hashlib.sha256(json.dumps(key, sort_keys=True).encode()).hexdigest()
 
 
-def classify(pull_request, labels, files, rules, use_jev=True, previous=None, cache=None, wait=0):
+def classify(pull_request, labels, files, rules, use_jev=True, previous=None, cache=None, wait=0, ask_type=False):
     """Classifies a pull request: Renovate's by the update type it makes, other bots' by the path rules alone, and
     everyone else's with Jev, unless use_jev is false.
 
     Jev is not asked again when ``cache``, the last answer it gave for this pull request with its fingerprint, still
     matches. Without a cache, ``previous`` is the tier this workflow gave the pull request last time, kept when the
-    event changed nothing Jev reads. ``wait`` is how many seconds to wait before asking Jev (see run_event)."""
+    event changed nothing Jev reads. ``wait`` is how many seconds to wait before asking Jev (see run_event).
+
+    With ``ask_type``, the same request also asks Jev for the type: label (see with_type). It is never a reason to ask
+    Jev again: a cached answer without a type keeps the type: label as it is."""
     body = pull_request.get("body")
     bot = bot_author(pull_request.get("user"), rules)
     if bot:
-        renovate = (renovate_tier(body, rules)
-                    if bot in rules.get("bots", {}).get("renovate", {}).get("logins", []) else None)
+        renovate_bot = bot in rules.get("bots", {}).get("renovate", {}).get("logins", [])
+        renovate = renovate_tier(body, rules) if renovate_bot else None
         result = compute(changed_paths(files), labels, body, rules, fixed=renovate)
         result["bot"] = bot
+        renovate_type = rules.get("bots", {}).get("renovate", {}).get("type") if renovate_bot else None
+        if ask_type and renovate_type and renovate_type not in UNSET_TYPES:
+            result["type"], result["type_reason"] = TYPE_PREFIX + renovate_type, "a Renovate update"
+            result["type_kept"] = False
         return result
     key = fingerprint(pull_request, files, rules)
     if cache and cache.get("fingerprint") == key and cache.get("answer"):
         result = compute(changed_paths(files), labels, body, rules, cache["answer"])
         result["reasons"][0] += " last time; the title, description and changed files are the same, so Jev is not asked again"
-        return result
+        return with_type(result, cache["answer"], rules, ask_type)
     if previous:
-        return compute(changed_paths(files), labels, body, rules,
-                       fixed=(previous, f"kept {previous} from the last classification, since nothing Jev reads changed"))
+        result = compute(changed_paths(files), labels, body, rules,
+                         fixed=(previous, f"kept {previous} from the last classification, since nothing Jev reads changed"))
+        return with_type(result, None, rules, ask_type)
     answer = None
+    ask_type = ask_type and bool(type_criteria(rules))
     if use_jev:
         if wait:
             time.sleep(wait)
         answer = ask_jev(jev_state(pull_request.get("title"), body, labels, files, rules),
-                         os.environ.get("TYPESAFE_API_KEY"), rules)
+                         os.environ.get("TYPESAFE_API_KEY"), rules, ask_type=ask_type)
     result = compute(changed_paths(files), labels, body, rules, answer)
     if answer:
         result["cache"] = {"fingerprint": key, "answer": answer}
+    return with_type(result, answer, rules, ask_type)
+
+
+def with_type(result, answer, rules, ask_type):
+    """Adds the type: label to a classification: ``type`` is the label to set, or None to set none, and ``type_kept``
+    is true when the type: labels stay as they are, because the type was not asked or Jev's answer has none."""
+    result["type"], result["type_reason"], result["type_kept"] = None, None, False
+    if not ask_type:
+        result["type_kept"] = True
+    elif not answer or not answer.get("type"):
+        result["type_kept"] = True
+        result["type_reason"] = "Jev was not asked the type this time, so the type: label is left as it is"
+    else:
+        result["type"], result["type_reason"] = jev_type(answer["type"], rules)
     return result
 
 
@@ -439,6 +512,10 @@ def compute(paths, labels, body, rules, jev=None, fixed=None):
         "reasons": reasons,
         "declaration": declaration,
         "override": None,
+        # The type: label (see with_type). By default the type: labels stay as they are.
+        "type": None,
+        "type_reason": None,
+        "type_kept": True,
         "declared_too_low": declaration["risk_tier"] is not None
         and TIERS.index(declaration["risk_tier"]) < TIERS.index(tier),
     }
@@ -529,14 +606,15 @@ def main_source_diff(files, rules):
     return "\n\n".join(parts), omitted
 
 
-def ask_jev(state, api_key, rules, url=JEV_URL, opener=urllib.request.urlopen):
+def ask_jev(state, api_key, rules, url=JEV_URL, opener=urllib.request.urlopen, ask_type=False):
     """Returns Jev's answer to the tier question (``choice``, ``probabilities``, ``confidence``), plus the probabilities
-    that the pull request changes public API (``public_api``) and breaks users (``breaking``)."""
+    that the pull request changes public API (``public_api``) and breaks users (``breaking``), and with ``ask_type``
+    its answer to the type question (``type``: ``choice`` and ``probabilities``)."""
     model = rules["jev"]["model"]
     if not api_key:
         raise RuntimeError("TYPESAFE_API_KEY is not set, so the pull request cannot be classified.")
     request = urllib.request.Request(url, method="POST", data=json.dumps(
-        {"model": model, "state": state, "questions": jev_questions(rules)}).encode())
+        {"model": model, "state": state, "questions": jev_questions(rules, ask_type)}).encode())
     request.add_header("Authorization", f"Bearer {api_key}")
     request.add_header("Content-Type", "application/json")
     for attempt in range(3):
@@ -554,6 +632,9 @@ def ask_jev(state, api_key, rules, url=JEV_URL, opener=urllib.request.urlopen):
     answer["model"] = reply.get("model", model)
     for name in ("public_api", "breaking"):
         answer[name] = answers[name]["noul"]
+    if answers.get("type"):
+        answer["type"] = {"choice": answers["type"].get("choice"),
+                          "probabilities": answers["type"].get("probabilities") or {}}
     return answer
 
 
@@ -634,6 +715,32 @@ def relabelled(events, labels, family, workflow_actor=WORKFLOW_ACTOR):
     candidates = [(added[name][0], key) for key, name in family.items()
                   if name in labels and name in added and added[name][1] not in (None, workflow_actor)]
     return max(candidates)[1] if candidates else None
+
+
+def type_label_owners(events, labels, workflow_actor=WORKFLOW_ACTOR):
+    """Splits the pull request's type: labels into the ones this workflow added and the ones anyone else added. The
+    last ``labeled`` event of a label tells who added it; a label with no such event counts as someone else's."""
+    added = {}
+    for event in events:
+        if event.get("event") == "labeled" and event.get("label"):
+            added[event["label"]["name"]] = (event.get("actor") or {}).get("login")
+    present = {name for name in labels if name.startswith(TYPE_PREFIX)}
+    ours = {name for name in present if added.get(name) == workflow_actor}
+    return ours, present - ours
+
+
+def type_labels(result, ours, theirs):
+    """The type: labels to set and the ones this workflow may remove, as (wanted, managed) for sync_labels.
+
+    A type: label someone else added is the classification of record: it is never removed, and the workflow then
+    removes its own. Otherwise the workflow's own type: labels are replaced by the one in ``result``, or removed when
+    Jev is unsure, unless ``result`` keeps them as they are."""
+    if theirs:
+        return set(), set(ours)
+    if result.get("type_kept"):
+        return set(), set()
+    wanted = {result["type"]} if result.get("type") else set()
+    return wanted, set(ours) | wanted
 
 
 STATE_WORKFLOW = ".github/workflows/risk-tier.yml"
@@ -774,6 +881,11 @@ def sync_labels(github, number, current, wanted, managed):
     return warnings
 
 
+def type_line(result):
+    label = "`" + result["type"] + "`" if result.get("type") else "no type: label set"
+    return "Type: " + label + (", " + result["type_reason"] if result.get("type_reason") else "") + "."
+
+
 def summary(result, warnings):
     declaration = result["declaration"]
     lines = [
@@ -787,6 +899,7 @@ def summary(result, warnings):
            f"The path rules alone give {result['rules_tier']}.", ""] if result["jev"] else []),
         *([f"Opened by {result['bot']}, a bot, so Jev is not asked. The path rules alone give {result['rules_tier']}.",
            ""] if result.get("bot") else []),
+        *([type_line(result), ""] if result.get("type") or result.get("type_reason") else []),
         *([f"Rules: {', '.join(f'`{source}`' for source in result['sources'])}.", ""] if result.get("sources") else []),
         f"Declared tier: {declaration['risk_tier'] or 'not declared'}. "
         f"AI use: {declaration['ai_use'] or 'not declared'}. "
@@ -835,7 +948,11 @@ def run_event(args):
     # A burst of pushes costs one call: the workflow cancels this run when another push arrives during the wait.
     wait = rules["jev"].get("debounce_seconds", 0) if event.get("action") == "synchronize" and not args.dry_run else 0
     files = github.changed_files(number)
-    result = classify(pull_request, labels, files, rules, previous=previous, cache=cache, wait=wait)
+    # The type is asked in the same Jev request, and only while no person has set a type: label. The workflow's own
+    # type: label is left out of what Jev reads, so that Jev does not read its own earlier answer as a fact.
+    our_types, their_types = type_label_owners(events, labels)
+    result = classify(pull_request, labels - our_types, files, rules, previous=previous, cache=cache, wait=wait,
+                      ask_type=not their_types)
     if state_path and result.get("cache"):
         os.makedirs(state_dir, exist_ok=True)
         with open(state_path, "w", encoding="utf-8") as state_file:
@@ -853,6 +970,11 @@ def run_event(args):
     if ai_use:
         wanted.add(AI_LABELS[ai_use])
     managed = set(TIER_LABELS.values()) | set(AI_LABELS.values())
+    wanted_type, managed_types = type_labels(result, our_types, their_types)
+    if their_types:
+        result["type_reason"] = f"labelled '{sorted(their_types)[0]}' by someone, so Jev is not asked the type"
+    wanted |= wanted_type
+    managed |= managed_types
     warnings = [] if args.dry_run else sync_labels(github, number, labels, wanted, managed)
 
     text = summary(result, warnings)

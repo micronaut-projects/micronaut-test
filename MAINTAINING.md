@@ -28,7 +28,7 @@ Note that when the blockers are cleared, the awaiting labels need to be manually
 around this:
 
 * `status: validated`: the issue is ready to be being worked on.
-* `status: acknowledged` (possibly duplicate?).
+* `status: acknowledged`: a maintainer accepted the issue for work, before it is validated.
 * `status: in progress`: (could be removed, we assign issues to mark them being worked on)
 
 There are sometimes where we are not sure whether we want or can solve an issue. The labels about this are:
@@ -41,11 +41,10 @@ There are sometimes where we are not sure whether we want or can solve an issue.
 There are also a bunch of `relates-to` labels that can be used to further categorize issues. This is helpful in projects
 with a lot of issues, or projects where different people work on different parts or modules.
 
-The majority of the issues are defined in the
-[management](https://github.com/micronaut-projects/management/blob/master/labels.tf) repo, and propagated via Terraform.
-If you want new labels:
+The shared labels, with their colours and descriptions, are defined in `.github/labels.json` of the template repo
+and applied to every repo by the nightly org sync (see "Org sync" below). If you want new labels:
 
-* If they can be beneficial to several repos, send a pull request to the management repo.
+* If they can be beneficial to several repos, send a pull request that adds them to `.github/labels.json`.
 * If they are repo-specific, just go ahead and create them with the GitHub UI.
 
 Finally, issues (especially bugs) should be prioritized with either `priority: high`, `priority: medium` or
@@ -177,6 +176,15 @@ A row that still lists several options, or is missing, counts as not declared.
   The labels are the classification of record, and Jev's tier is only a first guess. The AI reviewer double-checks
   it, and to reclassify a pull request the reviewer or a maintainer just relabels it, up or down. The workflow keeps
   any `risk-tier:` or `ai-use:` label that someone else added and only replaces its own.
+
+  The same Jev request also picks the pull request's `type:` label, so typing costs no extra call. Jev chooses
+  among the `[types.criteria]` of the global rules (`bug`, `improvement`, `enhancement`, `docs`,
+  `dependency-upgrade` and `task`), and the workflow sets the label only when that choice reaches
+  `[types] min_probability` (60%): an unsure answer leaves no `type:` label. `type: breaking` is never a choice,
+  since it makes a pull request T2; maintainers set it. The question is left out while the pull request has a
+  `type:` label that someone else added, and that label then wins: the workflow removes its own. Renovate pull
+  requests get `type: dependency-upgrade` without Jev, and other bots no type. A reused answer from before the type
+  question existed leaves the `type:` labels as they are.
 * **API or behaviour change**: `yes` when public API or user-visible behaviour changes. `yes` means T2.
 
 Every pull request gets an AI first pass before human review, reported as the "AI first pass" check. The AI reviewer
@@ -320,11 +328,12 @@ applies the shared rulesets and labels to each one, changing them directly rathe
 by hand for one repository, or with "dry run" to see what it would change. A repository opts out with the topic
 `org-sync-no-rulesets` or `org-sync-no-labels`, which only its admins can set. The temporary private forks of security
 advisories (`*-ghsa-*`) are always skipped, and private repositories get no rulesets, because GitHub's Free plan has no
-branch rules for them.
+branch rules for them. When fewer than 500 calls of the token's hourly GitHub API quota are left, the run waits for it to
+reset, so it never uses up the quota that releases and the other syncs share.
 
 Labels: `.github/labels.json` in the template repo lists each
 shared label with its colour and description. Every run creates the missing ones and updates the colour and description
-of existing ones in each repo. A label can list `aliases`, such as GitHub's default `bug` for `type: bug`: an alias
+of existing ones in each repo when they differ. A label can list `aliases`, such as GitHub's default `bug` for `type: bug`: an alias
 found in a repo is renamed to the shared label, or, when both exist, its issues and pull requests get the shared label
 and the alias is deleted. Other repo-specific labels are left alone. To rename a shared label, change its `name` and
 add the old name to its `aliases`. `labels.json` itself is not copied to other repos; the sync runs
