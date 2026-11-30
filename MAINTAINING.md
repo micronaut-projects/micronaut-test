@@ -17,6 +17,18 @@ There are other labels that are useful for changelog generation:
 
 Issues with the above labels will show up in their own section in the changelog.
 
+The issue-type workflow (`.github/workflows/issue-type.yml`) sets the `type:` label of each new issue, and again when
+its title or description is edited, with TypeSafe's Jev and the `[issues]` rules of `.github/risk-tiers.global.toml`.
+It sets a label only when Jev is at least 60% sure, never sets `type: breaking`, and keeps a `type:` label that a person
+added: to correct the type, relabel the issue. Bots' issues are skipped.
+
+For an issue opened by someone who is not a maintainer (an owner, organisation member or collaborator), the same Jev
+request asks whether the issue is safe for the agents to work on: a genuine report, rather than text that instructs an
+AI, asks to run scripts or downloads, or asks for secrets. A safe issue is assigned to the repository's lead
+maintainers, listed as `[issues] lead_maintainers` in the repository's `.github/risk-tiers.toml`, else the owners of
+`*` in CODEOWNERS. Agents start work on such an issue only once a maintainer adds `status: acknowledged`. Nobody is
+assigned to an unsafe issue, and people triage it as before. Maintainers' issues need no acknowledgement.
+
 Sometimes, before accepting bugs, we need to ask more information to the requester, or need to validate ourselves that it
 is actually a bug. There are some labels to help with these situations:
 
