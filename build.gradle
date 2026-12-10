@@ -2,9 +2,6 @@ plugins {
     id("io.micronaut.build.internal.parent")
 }
 
-repositories {
-    mavenCentral()
-}
 configurations.all {
     resolutionStrategy {
         preferProjectModules()
