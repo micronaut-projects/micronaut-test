@@ -1,0 +1,72 @@
+plugins {
+    id 'java-library'
+    id 'scala'
+}
+
+repositories {
+    mavenCentral()
+}
+
+def scalaVersion = libs.versions.scala.get()
+
+dependencies {
+    // The compiler plugin does the work of the annotation processor. It is published once per full Scala version.
+    scalaCompilerPlugins "io.micronaut.scala:micronaut-inject-scala_${scalaVersion}:${libs.versions.micronaut.scala.get()}"
+    // The compiler plugin loads type element visitors from the compile classpath, not from an annotation processor path
+    testCompileOnly(mnData.micronaut.data.processor)
+
+    testImplementation(libs.scala3.library)
+    testRuntimeOnly(libs.micronaut.runtime.scala)
+
+    testImplementation(projects.micronautTestJunit5)
+    testImplementation(projects.micronautTestRestAssured)
+    testImplementation(libs.managed.junit.jupiter.api)
+    testImplementation(libs.managed.junit.jupiter.params)
+    testImplementation(libs.managed.junit.platform.testkit)
+    testImplementation(libs.managed.mockito.core)
+    testImplementation(libs.managed.hamcrest)
+
+    testImplementation(mn.micronaut.http.server.netty)
+    testImplementation(mn.micronaut.http.client)
+
+    testImplementation(mnData.micronaut.data.tx)
+    testImplementation(mnData.micronaut.data.hibernate.jpa)
+    testImplementation(mnData.micronaut.data.r2dbc)
+    testImplementation(platform(libs.boms.testcontainers))
+    testImplementation(libs.testcontainers.junit.jupiter)
+    testImplementation(libs.testcontainers.mysql)
+    testImplementation(libs.testcontainers.postgresql)
+
+    testRuntimeOnly(mn.snakeyaml)
+    testRuntimeOnly(mnSerde.micronaut.serde.jackson)
+    testRuntimeOnly(mnLogging.logback.classic)
+    testRuntimeOnly(mnSql.micronaut.jdbc.hikari)
+    testRuntimeOnly(mnSql.h2)
+    testRuntimeOnly(mnSql.postgresql)
+    testRuntimeOnly(mnSql.mysql.connector.j)
+    testRuntimeOnly(mnR2dbc.r2dbc.mysql)
+    testRuntimeOnly(libs.managed.junit.jupiter.engine)
+    testRuntimeOnly(libs.managed.junit.platform.launcher)
+}
+
+// The compiler plugin runs processors from the compile classpath, so they need their runtime dependencies there, and
+// jars rather than classes directories, because they are found through META-INF/services
+configurations.named('testCompileClasspath') {
+    attributes {
+        attribute(Usage.USAGE_ATTRIBUTE, objects.named(Usage, Usage.JAVA_RUNTIME))
+        attribute(LibraryElements.LIBRARY_ELEMENTS_ATTRIBUTE, objects.named(LibraryElements, LibraryElements.JAR))
+    }
+}
+
+tasks.withType(ScalaCompile).configureEach {
+    // Without this Gradle asks for Java 8 bytecode, which Scala 3.9 rejects
+    scalaCompileOptions.additionalParameters.add('-release:25')
+    scalaCompileOptions.forkOptions.jvmArgs.add('--add-modules=java.compiler')
+}
+
+tasks.withType(Test).configureEach {
+    useJUnitPlatform {
+        // A misconfigured example that is executed only by NestedConfigurationTest, through its own launcher
+        excludeTags("rejected")
+    }
+}

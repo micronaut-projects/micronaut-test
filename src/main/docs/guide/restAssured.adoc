@@ -6,4 +6,6 @@ You can then inject instances of https://www.javadoc.io/static/io.rest-assured/r
 
 snippet::io.micronaut.test.rest.assured.RestAssuredHelloWorldTest[project="test-rest-assured", language="java", title="REST-Assured Example"]
 
+snippet::io.micronaut.test.rest.assured.RestAssuredHelloWorldTest[project="test-suite-scala", language="scala", title="REST-Assured Example"]
+
 TIP: See the guides for https://guides.micronaut.io/latest/micronaut-rest-assured.html[Using Micronaut Test REST-assured in a Micronaut Application] and https://guides.micronaut.io/latest/testing-rest-api-integrations-using-mockserver.html[Testing REST API Integrations Using Testcontainers with WireMock or MockServer] to learn more.

@@ -67,6 +67,13 @@ To avoid this, you can either disable eager singleton initialization for your te
 
 snippet::io.micronaut.test.junit5.EagerInitializationTest[project="test-junit5", language="java", tags="eager", indent=0, title="Using an HttpClient in a test with eager singleton initialization enabled"]
 
+snippet::io.micronaut.test.junit5.EagerInitializationTest[project="test-suite-scala", language="scala", tags="eager", indent=0, title="Using an HttpClient in a test with eager singleton initialization enabled"]
+
 <1> Inject the `EmbeddedServer` as normal
 <2> Create a `Supplier` that will create the `HttpClient` when it is first called
 <3> Use the `Supplier` to get the `HttpClient` and make the request
+
+[.lang-scala]
+--
+NOTE: In Scala, a `lazy val` takes the place of the `Supplier`.
+--
