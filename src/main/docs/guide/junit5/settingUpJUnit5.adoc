@@ -44,7 +44,7 @@ Or for Maven:
 
 [.lang-scala]
 --
-For Scala, the Micronaut compiler plugin takes the place of the annotation processor:
+For Scala, replace the `testAnnotationProcessor` dependency above with the Micronaut compiler plugin and its runtime support:
 
 .build.gradle
 [source,groovy]
@@ -52,10 +52,6 @@ For Scala, the Micronaut compiler plugin takes the place of the annotation proce
 dependencies {
     scalaCompilerPlugins "io.micronaut.scala:micronaut-inject-scala_3.9.0:1.0.0-M3" // <1>
     testRuntimeOnly "io.micronaut.scala:micronaut-runtime-scala:1.0.0-M3"
-    ...
-    testImplementation "org.junit.jupiter:junit-jupiter-api"
-    testImplementation "io.micronaut.test:micronaut-test-junit5"
-    testRuntimeOnly "org.junit.jupiter:junit-jupiter-engine"
 }
 ----
 <1> The suffix is the full version of the Scala compiler.
