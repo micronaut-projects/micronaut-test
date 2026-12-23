@@ -35,7 +35,7 @@ class SqlNamedDatasourceTest(@Named("one") dataSource1: DataSource, @Named("two"
   def readAllNames(dataSource: DataSource): List[String] =
     Using.Manager { use =>
       val connection = use(dataSource.getConnection)
-      val statement = use(connection.prepareStatement("select name from MyTable"))
+      val statement = use(connection.prepareStatement("select name from MyTable order by id"))
       val resultSet = use(statement.executeQuery())
       Iterator.continually(resultSet).takeWhile(_.next()).map(_.getString(1)).toList
     }.get

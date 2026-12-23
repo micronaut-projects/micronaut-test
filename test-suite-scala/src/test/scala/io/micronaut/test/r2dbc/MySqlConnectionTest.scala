@@ -4,7 +4,7 @@ import io.micronaut.context.annotation.Property
 import io.micronaut.test.annotation.Sql
 import io.micronaut.test.extensions.junit5.annotation.MicronautTest
 import io.micronaut.test.support.TestPropertyProvider
-import io.r2dbc.spi.ConnectionFactory
+import io.r2dbc.spi.{Connection, ConnectionFactory}
 import jakarta.inject.Inject
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.{Test, TestInstance}
@@ -28,10 +28,13 @@ class MySqlConnectionTest extends TestPropertyProvider:
 
   @Test
   def testSqlHasBeenInjected(): Unit =
-    val result = Flux.from(connectionFactory.create())
-      .flatMap(_.createStatement("SELECT name from MyTable where id = 2").execute())
-      .flatMap(_.map((row, _) => row.get(0, classOf[String])))
-      .blockFirst()
+    val result = Flux.usingWhen[String, Connection](
+      Flux.from(connectionFactory.create()),
+      connection =>
+        Flux.from(connection.createStatement("SELECT name from MyTable where id = 2").execute())
+          .flatMap(_.map((row, _) => row.get(0, classOf[String]))),
+      _.close()
+    ).blockFirst()
 
     assertEquals("Albatross", result)
 // end::clazz[]
