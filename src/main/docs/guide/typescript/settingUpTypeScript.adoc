@@ -4,6 +4,10 @@ dependency:micronaut-test-junit5[groupId="io.micronaut.test",scope="test"]
 
 dependency:junit-jupiter-engine[groupId="org.junit.jupiter",scope="testRuntimeOnly"]
 
+With Gradle 9 and later, add the launcher of the JUnit platform as well:
+
+dependency:junit-platform-launcher[groupId="org.junit.platform",scope="testRuntimeOnly"]
+
 The parameterized tests of this chapter also need `junit-jupiter-params`:
 
 dependency:junit-jupiter-params[groupId="org.junit.jupiter",scope="test"]
