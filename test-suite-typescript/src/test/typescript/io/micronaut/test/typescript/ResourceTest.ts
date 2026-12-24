@@ -1,9 +1,12 @@
+import { TaskExecutors } from "java:io.micronaut.scheduling";
+import { ExecuteOn } from "java:io.micronaut.scheduling.annotation";
 import { MicronautTest } from "java:io.micronaut.test.extensions.junit5.annotation";
 import { PostConstruct, PreDestroy } from "java:jakarta.annotation";
 import { Files, Path } from "java:java.nio.file";
 import { Assertions, Test } from "java:org.junit.jupiter.api";
 
 @MicronautTest
+@ExecuteOn(TaskExecutors.BLOCKING)
 export class ResourceTest {
 
     private workspace!: Path;
