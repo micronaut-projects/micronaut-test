@@ -10,7 +10,7 @@ pluginManagement {
 }
 
 plugins {
-    id("io.micronaut.build.shared.settings") version "8.2.10"
+    id("io.micronaut.build.shared.settings") version "8.3.0"
 }
 
 enableFeaturePreview 'TYPESAFE_PROJECT_ACCESSORS'
@@ -40,13 +40,3 @@ include 'test-suite-sql-r2dbc'
 include 'test-suite-at-sql-jpa'
 include 'test-suite-python'
 include 'test-type-pollution'
-
-dependencyResolutionManagement {
-    repositories {
-        maven {
-            name = providers.gradleProperty('mavenCentralMirrorName').get()
-            url = uri(providers.gradleProperty('mavenCentralMirrorUrl').get())
-        }
-        mavenCentral()
-    }
-}
