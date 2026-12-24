@@ -1,0 +1,6 @@
+Micronaut applications can also be written in TypeScript (see the https://docs.micronaut.io/latest/guide/#typescript[Micronaut Framework documentation]), and so can their tests. They run on JUnit 5 with the `@MicronautTest` extension described in <<junit5,Testing with JUnit 5>>, and can be written in two ways:
+
+* With https://vitest.dev[Vitest], in files that end in `.test.ts` or `.spec.ts`. The https://docs.micronaut.io/latest/guide/#tsTesting[Testing] section of the framework documentation describes these. An empty class in the file takes `@MicronautTest`, `@Property` and the other annotations, which then hold for all tests of the file.
+* As classes with the annotations of JUnit and Micronaut Test, as in Java.
+
+This chapter walks through the JUnit 5 examples again in TypeScript. It uses classes, since much of what Micronaut Test offers belongs to a test method, such as a `@Property` for a single test.

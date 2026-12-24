@@ -1,0 +1,11 @@
+You need the JUnit 5 integration of Micronaut Test and the JUnit engine:
+
+dependency:micronaut-test-junit5[groupId="io.micronaut.test",scope="test"]
+
+dependency:junit-jupiter-engine[groupId="org.junit.jupiter",scope="testRuntimeOnly"]
+
+The parameterized tests of this chapter also need `junit-jupiter-params`:
+
+dependency:junit-jupiter-params[groupId="org.junit.jupiter",scope="test"]
+
+https://docs.micronaut.io/latest/guide/#tsBuilding[Building an Application] describes how TypeScript is compiled, and how to tell the compile tool where the tests are. The tests run on the JUnit platform (`useJUnitPlatform()` with Gradle, or the Surefire plugin with Maven), just like a Java JUnit 5 test.

@@ -1,0 +1,9 @@
+Now let's say you want to replace the implementation with a test double. Mockito cannot mock a TypeScript class, so write a class that answers what the test needs, and return it from a `@MockBean` method:
+
+snippet::io.micronaut.test.typescript.MathMockServiceTest[project="test-suite-typescript", language="typescript", title="The MathService specification"]
+
+<1> The test double is an exported class that implements the interface
+<2> The `@MockBean` method replaces the `MathServiceImpl` bean with the object it returns
+<3> The test double is injected into the test as `MathService`
+
+The real `MathServiceImpl` stays in place for every other test class.

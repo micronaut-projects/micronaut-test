@@ -1,0 +1,8 @@
+The object of a TypeScript test lives on an event loop of the application context it was created with, so `@MicronautTest({ rebuildContext: true })` is not supported and is reported when the test is compiled.
+
+To test beans whose `@Requires` condition depends on a property, start a context of its own in the test method:
+
+snippet::io.micronaut.test.typescript.PropertyValueRequiresTest[project="test-suite-typescript", language="typescript", title="Testing `@Requires` with a context of its own"]
+
+<1> The context has the changed value of the property
+<2> The bean whose condition matches that value is there

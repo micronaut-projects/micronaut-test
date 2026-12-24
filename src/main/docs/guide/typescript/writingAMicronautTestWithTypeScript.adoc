@@ -1,0 +1,17 @@
+Let's take a look at an example using TypeScript. Consider you have the following interface:
+
+snippet::io.micronaut.test.typescript.MathService[project="test-suite-typescript", language="typescript", title="The MathService Interface"]
+
+And a simple implementation that computes the value times 4 and is defined as a Micronaut bean:
+
+snippet::io.micronaut.test.typescript.MathServiceImpl[project="test-suite-typescript", language="typescript", title="The MathService implementation"]
+
+You can define the following test to test the implementation:
+
+snippet::io.micronaut.test.typescript.MathServiceTest[project="test-suite-typescript", language="typescript", title="The MathService specification"]
+
+<1> The test is declared as Micronaut test with `@MicronautTest`
+<2> The `@Inject` annotation is used to inject the bean
+<3> The test itself tests the injected bean
+
+A test class has to be exported. A test method runs on an event loop and may be `async`; JUnit waits for its promise. Code that blocks there needs `@ExecuteOn` on the test class, see https://docs.micronaut.io/latest/guide/#tsTesting[Testing].

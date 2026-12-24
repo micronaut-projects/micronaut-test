@@ -1,0 +1,24 @@
+=== Observing test outcomes
+
+api:test.context.TestExecutionListener[] beans are notified as a test class runs, and the listener itself can be written in TypeScript. Alongside the `before*`/`after*` callbacks, four callbacks report how each test actually ended:
+
+snippet::io.micronaut.test.typescript.OutcomeListener[project="test-suite-typescript", language="typescript"]
+
+<1> The listener keeps what it was told, so it needs one object for all event loops
+<2> `getTestException()` holds the failure.
+<3> A test aborted by a failed assumption is not a failure. `getTestException()` holds the throwable that aborted it.
+<4> A disabled test never runs, so this is the *only* callback it produces - `beforeTestMethod` and `afterTestMethod` are never called for it.
+
+NOTE: The callbacks of `TestExecutionListener` are default methods of the Java interface; the TypeScript class implements the ones it needs. The listener above is a regular bean: the `@Requires` condition limits it to the test that sets the `spec.name` property.
+
+The following test verifies the listener, and shows JUnit's `@Order`, `@TestMethodOrder` and `@Disabled` in a TypeScript test:
+
+snippet::io.micronaut.test.typescript.TestOutcomeListenerTest[project="test-suite-typescript", language="typescript"]
+
+=== Test instance lifecycle
+
+The test instance is injected from the application context, so `@PostConstruct` on a test class is called. `@PreDestroy` is called too, after each test method. A test class may therefore acquire a resource in `@PostConstruct` and release it in `@PreDestroy`:
+
+snippet::io.micronaut.test.typescript.ResourceTest[project="test-suite-typescript", language="typescript"]
+
+NOTE: `@TestInstance(TestInstance.Lifecycle.PER_CLASS)` and `@Nested` are not available in TypeScript, see https://docs.micronaut.io/latest/guide/#tsTesting[Testing]. Keep what the tests of a class share in a `static` field.

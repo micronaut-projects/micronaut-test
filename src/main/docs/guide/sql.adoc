@@ -36,6 +36,8 @@ snippet::io.micronaut.test.kotest5.SqlDatasourceTest[project="test-kotest5", lan
 
 snippet::io.micronaut.test.python.SqlDatasourceTest[project="test-suite-python", language="python", tags="clazz"]
 
+snippet::io.micronaut.test.typescript.SqlDatasourceTest[project="test-suite-typescript", language="typescript", tags="clazz"]
+
 <1> Specify the location of the SQL scripts to be executed for a DataSource with the name `default`.
 
 == Phases

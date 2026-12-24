@@ -1,0 +1,14 @@
+Note that in most cases you won't define a test double and inject it, only to verify interaction with it directly. Instead, the test double will be a collaborator within your application. For example say you have a `MathController`:
+
+snippet::io.micronaut.test.typescript.MathController[project="test-suite-typescript", language="typescript", title="The MathController"]
+
+The above controller uses the `MathService` to expose a `/math/compute/{number}` endpoint. See the following example for a test that tests interaction with the mock collaborator:
+
+snippet::io.micronaut.test.typescript.MathCollaboratorTest[project="test-suite-typescript", language="typescript", title="Mocking Collaborators"]
+
+<1> The request may be served by another event loop than that of the test, and every event loop has its own object of a bean. `@OneObject` gives them one, so that the test sees which number the controller passed on, see https://docs.micronaut.io/latest/guide/#tsEventLoops[Event Loops and State].
+<2> `@Replaces` replaces the real `MathServiceImpl` bean
+<3> The test double is only active when the `spec.name` property has the given value, which the test sets
+<4> An instance of `HttpClient` is injected to test the controller
+<5> We invoke the controller and retrieve the result
+<6> The interaction with the mock collaborator is verified

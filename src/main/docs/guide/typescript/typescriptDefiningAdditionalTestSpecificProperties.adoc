@@ -1,0 +1,13 @@
+You can define additional test specific properties using the `@Property` annotation. The following example demonstrates usage:
+
+snippet::io.micronaut.test.typescript.PropertyValueTest[project="test-suite-typescript", language="typescript", title="Using `@Property`"]
+
+Note that when a `@Property` is defined at the test method level, it causes a `RefreshEvent` to be triggered which will update any `@ConfigurationProperties` related to the property. The value is restored for the following test methods.
+
+Alternatively you can specify additional `propertySources` in any supported format (YAML, JSON, Java properties file etc.) using the `@MicronautTest` annotation:
+
+snippet::io.micronaut.test.typescript.PropertySourceTest[project="test-suite-typescript", language="typescript", title="Using `propertySources` stored in files"]
+
+The example expects a file located at `src/test/resources/io/micronaut/test/typescript/myprops.properties`, in the package of the test class. The prefixes `file:` and `classpath:` described for <<junit5DefiningAdditionalTestSpecificProperties,JUnit 5>> work in the same way.
+
+NOTE: A TypeScript test cannot implement api:test.support.TestPropertyProvider[]: its `getProperties()` method is called before the application context, and with it the TypeScript runtime, exists. Use `@Property` or `propertySources` instead, or, for properties that all tests share and that have to be computed, a Java `ApplicationContextConfigurer` annotated with `@ContextConfigurer`.
