@@ -1,6 +1,6 @@
 include::src/main/docs/guide/includes/environments-classpath-scanning.adoc[]
 
-[.lang-scala]
+[.multi-language-text.lang-scala]
 --
 NOTE: In Scala, write these as `@MicronautTest(environments = Array("foo", "bar"))`, `@MicronautTest(application = classOf[Application])` and `@MicronautTest(packages = Array("foo.bar"))`.
 --

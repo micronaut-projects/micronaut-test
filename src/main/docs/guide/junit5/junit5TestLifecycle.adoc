@@ -83,7 +83,7 @@ snippet::io.micronaut.test.junit5.lifecycle.ReportTest[project="test-suite-scala
 
 <1> `ReportService` is resolved from the application context.
 
-[.lang-scala]
+[.multi-language-text.lang-scala]
 --
 NOTE: In Scala, declare a `static` `@BeforeAll` or `@AfterAll` method in the companion object of the test class.
 --

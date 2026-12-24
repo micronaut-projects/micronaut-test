@@ -42,7 +42,7 @@ Or for Maven:
 </dependency>
 ----
 
-[.lang-scala]
+[.multi-language-text.lang-scala]
 --
 For Scala, replace the `testAnnotationProcessor` dependency above with the Micronaut compiler plugin and its runtime support:
 

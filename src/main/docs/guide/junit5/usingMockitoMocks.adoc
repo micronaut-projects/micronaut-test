@@ -17,7 +17,7 @@ Note that because the bean is an inner class of the test, it will be active only
 
 NOTE: Give `@MockBean` the type it replaces, for example `@MockBean(MathServiceImpl.class)`. Without it the mock replaces nothing, so another bean of the same type can still be injected. Micronaut Test logs a warning when that happens.
 
-[.lang-scala]
+[.multi-language-text.lang-scala]
 --
 NOTE: In Scala, inject the mock into a `private var`. Through the constructor or into a public `var` the test receives a proxy of the mock, which Mockito's `verify` rejects.
 --

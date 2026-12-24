@@ -6,7 +6,7 @@ snippet::io.micronaut.test.junit5.PropertyValueTest[project="test-suite-scala", 
 
 Note that when a `@Property` is defined at the test method level, it causes a `RefreshEvent` to be triggered which will update any `@ConfigurationProperties` related  to the property.
 
-[.lang-scala]
+[.multi-language-text.lang-scala]
 --
 NOTE: In Scala, declare a field annotated with `@Property` as `private var`. Micronaut Scala 1.0.0-M3 does not inject a public `var` that only has `@Property`.
 --

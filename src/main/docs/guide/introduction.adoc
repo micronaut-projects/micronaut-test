@@ -73,7 +73,7 @@ snippet::io.micronaut.test.junit5.EagerInitializationTest[project="test-suite-sc
 <2> Create a `Supplier` that will create the `HttpClient` when it is first called
 <3> Use the `Supplier` to get the `HttpClient` and make the request
 
-[.lang-scala]
+[.multi-language-text.lang-scala]
 --
 NOTE: In Scala, a `lazy val` takes the place of the `Supplier`.
 --
