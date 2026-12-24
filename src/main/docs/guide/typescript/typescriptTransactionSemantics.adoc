@@ -8,8 +8,7 @@ snippet::io.micronaut.test.typescript.TransactionalTest[project="test-suite-type
 <2> `@BeforeEach` methods run in a transaction (their own one with the default `SEPARATE_TRANSACTIONS` mode, the test's one with `TransactionMode.SINGLE_TRANSACTION`)
 <3> So do `@AfterEach` methods
 <4> The test method runs inside a transaction that is rolled back afterwards
-
-The transaction of an `async` test method lasts until its promise settles.
+<5> The transaction of an `async` test method lasts until its promise settles
 
 To avoid creating a transaction:
 

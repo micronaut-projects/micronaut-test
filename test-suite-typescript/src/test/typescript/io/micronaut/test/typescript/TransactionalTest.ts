@@ -26,4 +26,10 @@ export class TransactionalTest {
     async runsInsideATransaction(): Promise<void> {
         Assertions.assertTrue((await this.transactionOperations.findTransactionStatus()).isPresent()); // <4>
     }
+
+    @Test
+    async theTransactionLastsAcrossAnAwait(): Promise<void> {
+        await new Promise<void>(resolve => setTimeout(resolve, 10));
+        Assertions.assertTrue((await this.transactionOperations.findTransactionStatus()).isPresent()); // <5>
+    }
 }
