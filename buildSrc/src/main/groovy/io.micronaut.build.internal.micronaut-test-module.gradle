@@ -1,9 +1,6 @@
 plugins {
     id "io.micronaut.build.internal.module"
 }
-repositories {
-    mavenCentral()
-}
 
 configurations.all {
     resolutionStrategy {

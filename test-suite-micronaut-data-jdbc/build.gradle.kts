@@ -3,10 +3,6 @@ plugins {
     groovy
 }
 
-repositories {
-    mavenCentral()
-}
-
 dependencies {
     annotationProcessor(mn.micronaut.inject.java)
     annotationProcessor(mnData.micronaut.data.processor)

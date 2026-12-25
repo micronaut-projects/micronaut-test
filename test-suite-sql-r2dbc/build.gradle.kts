@@ -5,10 +5,6 @@ plugins {
     id("io.micronaut.graalvm") // Required to configure Graal for nativeTest
 }
 
-repositories {
-    mavenCentral()
-}
-
 tasks.withType(Test::class).configureEach {
     useJUnitPlatform()
 }
