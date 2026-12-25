@@ -1,0 +1,3 @@
+Each test file is a JUnit 5 test class, so different files run concurrently once parallel execution is enabled in `junit-platform.properties`, as described in <<junit5ParallelExecution,Parallel Test Execution>>. Each file has an application of its own, with its own event loops.
+
+The tests of one file all run on the same event loop. `it.concurrent` runs them concurrently there, so they take turns where they `await`.

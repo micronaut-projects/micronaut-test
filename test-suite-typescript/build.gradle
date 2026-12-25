@@ -1,0 +1,32 @@
+plugins {
+    id 'java-library'
+    id 'io.micronaut.build.internal.typescript'
+}
+
+repositories {
+    mavenCentral()
+}
+
+dependencies {
+    testImplementation("io.micronaut:micronaut-context-typescript")
+    testImplementation("io.micronaut:micronaut-context-typescript-vitest")
+
+    testImplementation(projects.micronautTestJunit5)
+    testImplementation(libs.managed.junit.jupiter.api)
+    testImplementation(libs.managed.junit.jupiter.params)
+    testImplementation(mn.micronaut.http.server.netty)
+    testImplementation(mn.micronaut.http.client)
+    testImplementation(mnData.micronaut.data.tx.jdbc)
+    testImplementation(mnSql.micronaut.jdbc.hikari)
+
+    testRuntimeOnly(mn.snakeyaml)
+    testRuntimeOnly(mnSql.h2)
+    testRuntimeOnly(mnSerde.micronaut.serde.jackson)
+    testRuntimeOnly(mnLogging.logback.classic)
+    testRuntimeOnly(libs.managed.junit.jupiter.engine)
+    testRuntimeOnly(libs.managed.junit.platform.launcher)
+}
+
+tasks.withType(Test).configureEach {
+    useJUnitPlatform()
+}

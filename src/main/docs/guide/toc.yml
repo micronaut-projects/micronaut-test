@@ -57,6 +57,20 @@ python:
   pythonTestMethodsInjection: Test Methods Injection
   pythonTestLifecycle: Test Lifecycle and Outcomes
   pythonParallelExecution: Parallel Test Execution
+typescript:
+  title: Testing with TypeScript
+  settingUpTypeScript: Setting up TypeScript tests
+  writingAMicronautTestWithTypeScript: Writing a Micronaut Test with TypeScript
+  typescriptEnvironmentClasspathScanning: Environments, Classpath Scanning etc.
+  typescriptDefiningAdditionalTestSpecificProperties: Defining Additional Test Specific Properties
+  typescriptTransactionSemantics: Transaction semantics
+  typescriptReplacingBeans: Replacing Beans with Test Doubles
+  typescriptMockingCollaborators: Mocking Collaborators
+  typescriptConditionalBeans: Testing Conditional Beans
+  typescriptTestingExternalServers: Testing External Servers
+  typescriptTestLifecycle: Setup, Cleanup and Skipped Tests
+  typescriptParallelExecution: Parallel Test Execution
+  typescriptJUnitClasses: When You Need a JUnit Class
 nettyLeak: Netty Leak Detection
 restAssured: REST Assured
 sql: Loading SQL before tests

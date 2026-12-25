@@ -1,0 +1,13 @@
+`inject` returns the JavaScript object that the bean has on the event loop of the test, and the other beans on that event loop use the same object. So a spy of Vitest is all it takes to replace what the bean does. For example, say you have a `MathController` that uses the `MathService`:
+
+snippet::io.micronaut.test.typescript.MathController[project="test-suite-typescript", language="typescript", title="The MathController"]
+
+The following test calls the controller with a service that computes squares:
+
+snippet::io.micronaut.test.typescript.replaced-beans[project="test-suite-typescript", language="typescript", title="Replacing a method with `vi.spyOn`"]
+
+<1> `vi.spyOn` replaces the method of the bean and records its calls
+<2> The controller is called directly, on the event loop of the test, and calls the replaced method
+<3> The other tests of the file share the bean, so give it its own method back
+
+To replace a whole module instead, with everything it exports, use `vi.mock`, see https://docs.micronaut.io/latest/guide/#tsMockingModules[Mocking a module]. Either way, the other test files keep the real implementation.

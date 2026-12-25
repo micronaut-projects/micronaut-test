@@ -1,0 +1,17 @@
+Let's take a look at an example using TypeScript. Consider you have the following interface:
+
+snippet::io.micronaut.test.typescript.MathService[project="test-suite-typescript", language="typescript", title="The MathService Interface"]
+
+And a simple implementation that computes the value times 4 and is defined as a Micronaut bean:
+
+snippet::io.micronaut.test.typescript.MathServiceImpl[project="test-suite-typescript", language="typescript", title="The MathService implementation"]
+
+You can define the following test to test the implementation:
+
+snippet::io.micronaut.test.typescript.math-service[project="test-suite-typescript", language="typescript", title="math-service.test.ts"]
+
+<1> `it.each` runs the test for each row
+<2> `inject` returns the bean of a class. An interface of TypeScript does not exist when the test runs, so ask for the class that implements it.
+<3> The test itself tests the injected bean
+
+A test file needs no annotation to run in an application. A test may be `async`, and Vitest waits for its promise.

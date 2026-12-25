@@ -1,0 +1,19 @@
+A spy or a mocked module only holds on the event loop of the test. When the test calls the application over HTTP, the server handles the request on another event loop, which has its own objects and modules. For such a test, define the test double as a bean that replaces the real one:
+
+snippet::io.micronaut.test.typescript.RecordingMathService[project="test-suite-typescript", language="typescript", title="The test double"]
+
+<1> Every event loop has its own object of a bean. `@OneObject` gives them one, so that the test sees which number the controller passed on, see https://docs.micronaut.io/latest/guide/#tsEventLoops[Event Loops and State].
+<2> `@Replaces` replaces the real `MathServiceImpl` bean
+<3> The test double is only active when the `spec.name` property has the given value
+
+Define it in a file of its own rather than in the test file. A declarative client calls the controller:
+
+snippet::io.micronaut.test.typescript.MathClient[project="test-suite-typescript", language="typescript", title="The client"]
+
+The test verifies the result and the interaction with the test double:
+
+snippet::io.micronaut.test.typescript.math-collaborator[project="test-suite-typescript", language="typescript", title="Mocking collaborators"]
+
+<1> The property makes the test double active for this file
+<2> We invoke the controller over HTTP and retrieve the result
+<3> The interaction with the test double is verified

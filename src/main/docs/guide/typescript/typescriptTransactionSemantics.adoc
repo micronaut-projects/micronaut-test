@@ -1,0 +1,25 @@
+When the application has a transaction manager, each Vitest test runs in a transaction that is rolled back when the test finishes, as described for <<junit5TransactionSemantics,JUnit 5>>. The `beforeEach` and `afterEach` hooks run in the transaction of their test. The hooks `beforeAll` and `afterAll` run outside it, so what they write is committed.
+
+The following test runs against an H2 database with Micronaut Data's JDBC transaction management on the classpath, and writes with this bean:
+
+snippet::io.micronaut.test.typescript.Names[project="test-suite-typescript", language="typescript", title="A bean that uses the database"]
+
+snippet::io.micronaut.test.typescript.transactional[project="test-suite-typescript", language="typescript", title="A transactional test"]
+
+<1> `transactional: true` is the default and could be omitted
+<2> The row is part of the transaction of the test that follows
+<3> The transaction of an `async` test lasts until its promise settles
+<4> The rows of the other test were rolled back
+
+To avoid creating a transaction:
+
+snippet::io.micronaut.test.typescript.non-transactional[project="test-suite-typescript", language="typescript", title="A non-transactional test"]
+
+<1> `transactional: false` disables the transactions of the tests
+<2> No transaction is active
+
+Set `rollback: false` to keep the changes the tests make. The changes of a test that fails are rolled back all the same.
+
+A test that calls the application over HTTP does not share its transaction with the server: the request runs in another transaction, and does not see what the test has not committed.
+
+NOTE: The `transactionMode` member of `@MicronautTest` has no effect on a Vitest test, which always shares its transaction with its hooks. In a <<typescriptJUnitClasses,JUnit class>>, the default mode `SEPARATE_TRANSACTIONS` runs the `@BeforeEach` methods in a transaction of their own and commits it.
