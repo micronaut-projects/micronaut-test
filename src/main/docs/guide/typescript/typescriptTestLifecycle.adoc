@@ -9,4 +9,10 @@ snippet::io.micronaut.test.typescript.lifecycle[project="test-suite-typescript",
 
 A hook may be `async`. What a single test acquires can also be released with `onTestFinished`, as in <<typescriptConditionalBeans,Testing Conditional Beans>>.
 
-NOTE: Use `runIf` or `skipIf` where a JUnit test has `@Requires`: that annotation has no effect on the class that configures a test file.
+=== Using `@Requires` on Tests
+
+To run a whole file only under a condition, use the `@Requires` annotation on the class that configures it:
+
+snippet::io.micronaut.test.typescript.required-property[project="test-suite-typescript", language="typescript", title="A test file with a condition"]
+
+The above test will only run if the `does.not.exist` property is defined; otherwise it is reported as skipped. Any `@Requires` condition works, for example `@Requires({ env: "my-env" })` to run the tests only when the `my-env` environment is active (you can activate it by passing the system property `micronaut.environments`).

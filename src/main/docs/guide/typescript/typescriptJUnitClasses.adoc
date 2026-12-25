@@ -4,6 +4,7 @@ A test can also be a class with the annotations of JUnit and Micronaut Test, as 
 * Beans and properties as parameters of a test method
 * Test doubles from a `@MockBean` method
 * The callbacks of api:test.context.TestExecutionListener[] for each test, and those for its outcome
+* The `@Sql` scripts that run before or after each test
 
 snippet::io.micronaut.test.typescript.PropertyValueTest[project="test-suite-typescript", language="typescript", title="A JUnit class in TypeScript"]
 
@@ -13,6 +14,15 @@ snippet::io.micronaut.test.typescript.PropertyValueTest[project="test-suite-type
 <4> Parameters are resolved to beans if possible. Set `resolveParameters: false` on `@MicronautTest` to disable this.
 
 A test method may be `async`. Code that blocks needs `@ExecuteOn` on the test class, see https://docs.micronaut.io/latest/guide/#tsTesting[Testing] for this and for the limits of such classes, such as `@Nested` and `@TestInstance(TestInstance.Lifecycle.PER_CLASS)`.
+
+=== Loading SQL for each test
+
+The `BEFORE_EACH` and `AFTER_EACH` phases of `@Sql`, which <<sql,Loading SQL before tests>> describes, run around each test method of a class:
+
+snippet::io.micronaut.test.typescript.SqlPhasesTest[project="test-suite-typescript", language="typescript", title="SQL scripts for each test"]
+
+<1> The rows are inserted before each test method
+<2> They are deleted after it, so that they can be inserted again for the next one
 
 === Observing test outcomes
 

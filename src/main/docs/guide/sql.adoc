@@ -36,7 +36,7 @@ snippet::io.micronaut.test.kotest5.SqlDatasourceTest[project="test-kotest5", lan
 
 snippet::io.micronaut.test.python.SqlDatasourceTest[project="test-suite-python", language="python", tags="clazz"]
 
-snippet::io.micronaut.test.typescript.SqlDatasourceTest[project="test-suite-typescript", language="typescript", tags="clazz"]
+snippet::io.micronaut.test.typescript.sql-datasource[project="test-suite-typescript", language="typescript", tags="clazz"]
 
 <1> Specify the location of the SQL scripts to be executed for a DataSource with the name `default`.
 
@@ -47,6 +47,8 @@ To run the scripts at a different phase, we can specify the `phase` attribute of
 
 snippet::example.micronaut.TwoProductsThenNoneTest[project="test-suite-at-sql-jpa", language="java", tags="rollback"]
 <1> A script to run after each test in the specification.
+
+NOTE: A Vitest file in TypeScript is a single test to `@Sql`, so the phases for each test run once for the whole file. To run scripts for each test, use a <<typescriptJUnitClasses,JUnit class>>.
 
 == Named Datasources
 
