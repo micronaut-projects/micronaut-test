@@ -4,10 +4,6 @@ plugins {
     id("io.micronaut.build.internal.micronaut-test-module")
 }
 
-repositories {
-    mavenCentral()
-}
-
 dependencies {
     compileOnly(libs.managed.junit.jupiter.api)
     compileOnly(platform(libs.boms.spock))
