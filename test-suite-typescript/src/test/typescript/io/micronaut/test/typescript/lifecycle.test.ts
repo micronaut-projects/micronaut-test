@@ -1,35 +1,35 @@
 import { ApplicationContext } from "java:io.micronaut.context";
 import { inject } from "micronaut/test";
-import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeAll, beforeEach, describe, expect, it } from "vitest";
+import { MathServiceImpl } from "./MathServiceImpl";
 
-const events: string[] = [];
+let mathService: MathServiceImpl;
+const results: number[] = [];
 
 beforeAll(() => { // <1>
-    events.push("start");
+    mathService = inject(MathServiceImpl);
 });
 
 beforeEach(() => { // <2>
-    events.push("before");
+    results.push(mathService.compute(2));
 });
 
 afterEach(() => {
-    events.push("after");
+    results.length = 0;
 });
 
-afterAll(() => {
-    events.length = 0;
-});
-
-describe("the hooks", () => {
-    it("run before the first test", () => {
-        expect(events).toEqual(["start", "before"]);
+describe("the results", () => {
+    it("have what beforeEach computed", () => {
+        expect(results).toEqual([8]);
     });
 
-    it("run around each test", () => {
-        expect(events).toEqual(["start", "before", "after", "before"]);
+    it("start again for each test", () => {
+        results.push(mathService.compute(3));
+
+        expect(results).toEqual([8, 12]);
     });
 
-    it.skip("do not run for a skipped test", () => { // <3>
+    it.skip("are not computed for a skipped test", () => { // <3>
         expect.unreachable();
     });
 });
