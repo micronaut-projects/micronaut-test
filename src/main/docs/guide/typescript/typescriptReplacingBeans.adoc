@@ -1,9 +1,13 @@
-Now let's say you want to replace the implementation with a test double. Mockito cannot mock a TypeScript class, so write a class that answers what the test needs, and return it from a `@MockBean` method:
+`inject` returns the JavaScript object that the bean has on the event loop of the test, and the other beans on that event loop use the same object. So a spy of Vitest is all it takes to replace what the bean does. For example, say you have a `MathController` that uses the `MathService`:
 
-snippet::io.micronaut.test.typescript.MathMockServiceTest[project="test-suite-typescript", language="typescript", title="The MathService specification"]
+snippet::io.micronaut.test.typescript.MathController[project="test-suite-typescript", language="typescript", title="The MathController"]
 
-<1> The test double is an exported class that implements the interface
-<2> The `@MockBean` method replaces the `MathServiceImpl` bean with the object it returns
-<3> The test double is injected into the test as `MathService`
+The following test calls the controller with a service that computes squares:
 
-The real `MathServiceImpl` stays in place for every other test class.
+snippet::io.micronaut.test.typescript.replaced-beans[project="test-suite-typescript", language="typescript", title="Replacing a method with `vi.spyOn`"]
+
+<1> `vi.spyOn` replaces the method of the bean and records its calls
+<2> The controller is called directly, on the event loop of the test, and calls the replaced method
+<3> The other tests of the file share the bean, so give it its own method back
+
+To replace a whole module instead, with everything it exports, use `vi.mock`, see https://docs.micronaut.io/latest/guide/#tsMockingModules[Mocking a module]. Either way, the other test files keep the real implementation.

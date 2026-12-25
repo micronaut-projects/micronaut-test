@@ -1,0 +1,13 @@
+A test file has one application, with one set of properties. To test beans whose `@Requires` condition depends on a property, start a context of its own in the test. For example, these two beans depend on the value of `foo.bar`:
+
+snippet::io.micronaut.test.typescript.ConditionalServices[project="test-suite-typescript", language="typescript", title="Beans with conditions"]
+
+The test starts a context for each value:
+
+snippet::io.micronaut.test.typescript.conditional-beans[project="test-suite-typescript", language="typescript", title="Testing `@Requires` with a context of its own"]
+
+<1> The context has the given properties
+<2> Vitest closes it when the test ends, whether the test passed or failed
+<3> The bean whose condition matches the value is there
+
+NOTE: `@MicronautTest({ rebuildContext: true })` is no alternative in TypeScript: a test runs on an event loop of the application context it was started with, which therefore cannot be replaced for each test.

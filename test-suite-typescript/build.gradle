@@ -9,6 +9,7 @@ repositories {
 
 dependencies {
     testImplementation("io.micronaut:micronaut-context-typescript")
+    testImplementation("io.micronaut:micronaut-context-typescript-vitest")
 
     testImplementation(projects.micronautTestJunit5)
     testImplementation(libs.managed.junit.jupiter.api)

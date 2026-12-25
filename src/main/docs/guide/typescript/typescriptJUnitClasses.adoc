@@ -1,0 +1,28 @@
+A test can also be a class with the annotations of JUnit and Micronaut Test, as in Java. Choose this form for what belongs to a test method of JUnit, which a Vitest test is not:
+
+* A `@Property` for a single test
+* Beans and properties as parameters of a test method
+* Test doubles from a `@MockBean` method
+* The callbacks of api:test.context.TestExecutionListener[] for each test, and those for its outcome
+
+snippet::io.micronaut.test.typescript.PropertyValueTest[project="test-suite-typescript", language="typescript", title="A JUnit class in TypeScript"]
+
+<1> A class always needs `@MicronautTest`
+<2> It has to be exported, and its file does not end in `.test.ts`
+<3> The `@Property` holds for this test only. It causes a `RefreshEvent` to be triggered which will update any `@ConfigurationProperties` related to the property, and the value is restored for the following test methods.
+<4> Parameters are resolved to beans if possible. Set `resolveParameters: false` on `@MicronautTest` to disable this.
+
+A test method may be `async`. Code that blocks needs `@ExecuteOn` on the test class, see https://docs.micronaut.io/latest/guide/#tsTesting[Testing] for this and for the limits of such classes, such as `@Nested` and `@TestInstance(TestInstance.Lifecycle.PER_CLASS)`.
+
+=== Observing test outcomes
+
+api:test.context.TestExecutionListener[] beans are notified as a test class runs, and the listener itself can be written in TypeScript. Alongside the `before*`/`after*` callbacks, four callbacks report how each test actually ended:
+
+snippet::io.micronaut.test.typescript.OutcomeListener[project="test-suite-typescript", language="typescript"]
+
+<1> The listener keeps what it was told, so it needs one object for all event loops
+<2> `getTestException()` holds the failure.
+<3> A test aborted by a failed assumption is not a failure. `getTestException()` holds the throwable that aborted it.
+<4> A disabled test never runs, so this is the *only* callback it produces - `beforeTestMethod` and `afterTestMethod` are never called for it.
+
+NOTE: The callbacks of `TestExecutionListener` are default methods of the Java interface; the TypeScript class implements the ones it needs. For a Vitest file, the `before*`/`after*` callbacks are called once for the file as a whole, and the four callbacks for the outcome are not called.

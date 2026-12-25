@@ -8,10 +8,10 @@ snippet::io.micronaut.test.typescript.MathServiceImpl[project="test-suite-typesc
 
 You can define the following test to test the implementation:
 
-snippet::io.micronaut.test.typescript.MathServiceTest[project="test-suite-typescript", language="typescript", title="The MathService specification"]
+snippet::io.micronaut.test.typescript.math-service[project="test-suite-typescript", language="typescript", title="math-service.test.ts"]
 
-<1> The test is declared as Micronaut test with `@MicronautTest`
-<2> The `@Inject` annotation is used to inject the bean
+<1> `it.each` runs the test for each row
+<2> `inject` returns the bean of a class. An interface of TypeScript does not exist when the test runs, so ask for the class that implements it.
 <3> The test itself tests the injected bean
 
-A test class has to be exported. A test method runs on an event loop and may be `async`; JUnit waits for its promise. Code that blocks there needs `@ExecuteOn` on the test class, see https://docs.micronaut.io/latest/guide/#tsTesting[Testing].
+A test file needs no annotation to run in an application. A test may be `async`, and Vitest waits for its promise.

@@ -6,8 +6,8 @@ In this case Micronaut Test will replace the regular server with an instance of 
 
 For example:
 
-snippet::io.micronaut.test.typescript.server.ProcessServerTest[project="test-suite-typescript", language="typescript", tags="executable", indent=0, title="Using `micronaut.test.server.executable`"]
+snippet::io.micronaut.test.typescript.server.server-executable[project="test-suite-typescript", language="typescript", tags="executable", title="Using `micronaut.test.server.executable`"]
 
-The test properties, including the other `@Property` values of the test, are passed to the process as system properties.
+A declarative client annotated with `@Client("/")` then calls that server. The test properties, including the other `@Property` values of the test, are passed to the process as system properties.
 
 Alternatively if you have independently started an `EmbeddedServer` instance programmatically you can also specify the URL to the server with the `micronaut.test.server.url` property.

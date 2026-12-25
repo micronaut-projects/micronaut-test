@@ -1,4 +1,6 @@
-You need the JUnit 5 integration of Micronaut Test and the JUnit engine:
+You need Micronaut's integration of Vitest, the JUnit 5 integration of Micronaut Test, and the JUnit engine:
+
+dependency:micronaut-context-typescript-vitest[groupId="io.micronaut",scope="test"]
 
 dependency:micronaut-test-junit5[groupId="io.micronaut.test",scope="test"]
 
@@ -8,8 +10,8 @@ With Gradle 9 and later, add the launcher of the JUnit platform as well:
 
 dependency:junit-platform-launcher[groupId="org.junit.platform",scope="testRuntimeOnly"]
 
-The parameterized tests of this chapter also need `junit-jupiter-params`:
+Vitest itself is an npm package that your project installs, for example with `npm install --save-dev vitest`.
 
-dependency:junit-jupiter-params[groupId="org.junit.jupiter",scope="test"]
+https://docs.micronaut.io/latest/guide/#tsBuilding[Building an Application] describes how TypeScript is compiled, how npm packages reach the application, and how to tell the compile tool where the tests are. The tests run on the JUnit platform (`useJUnitPlatform()` with Gradle, or the Surefire plugin with Maven), just like a Java JUnit 5 test.
 
-https://docs.micronaut.io/latest/guide/#tsBuilding[Building an Application] describes how TypeScript is compiled, and how to tell the compile tool where the tests are. The tests run on the JUnit platform (`useJUnitPlatform()` with Gradle, or the Surefire plugin with Maven), just like a Java JUnit 5 test.
+NOTE: A test file cannot be directly under the source directory of the tests. Put it in a directory below it, such as `src/test/typescript/example/books.test.ts`: the directory becomes the package of the generated JUnit class.

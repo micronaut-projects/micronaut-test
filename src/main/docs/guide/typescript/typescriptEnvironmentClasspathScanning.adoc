@@ -1,5 +1,9 @@
-The `@MicronautTest` decorator supports specifying the environment names the test should run with:
+To configure the application of a test file, declare one class in the file and annotate it with `@MicronautTest`. The class stays empty, and its annotations hold for all tests of the file. For example, the `environments` member specifies the environment names the tests should run with:
 
-snippet::io.micronaut.test.typescript.EnvironmentsTest[project="test-suite-typescript", language="typescript"]
+snippet::io.micronaut.test.typescript.environments[project="test-suite-typescript", language="typescript", title="environments.test.ts"]
+
+<1> The build copies the annotation to the generated JUnit class
+
+A file can have one such class at most.
 
 The `application` and `packages` members described for <<junit5EnvironmentClasspathScanning,JUnit 5>> are available in the same way, for example `@MicronautTest({ packages: "foo.bar" })`.

@@ -62,16 +62,15 @@ typescript:
   settingUpTypeScript: Setting up TypeScript tests
   writingAMicronautTestWithTypeScript: Writing a Micronaut Test with TypeScript
   typescriptEnvironmentClasspathScanning: Environments, Classpath Scanning etc.
+  typescriptDefiningAdditionalTestSpecificProperties: Defining Additional Test Specific Properties
   typescriptTransactionSemantics: Transaction semantics
   typescriptReplacingBeans: Replacing Beans with Test Doubles
   typescriptMockingCollaborators: Mocking Collaborators
-  typescriptUsingRequiresOnTests: Using `@Requires` on Tests
-  typescriptDefiningAdditionalTestSpecificProperties: Defining Additional Test Specific Properties
-  typescriptRefreshingInjectedBeansBasedOnRequiresUponPropertiesChanges: Refreshing injected beans based on `@Requires` upon properties changes
+  typescriptConditionalBeans: Testing Conditional Beans
   typescriptTestingExternalServers: Testing External Servers
-  typescriptTestMethodsInjection: Test Methods Injection
-  typescriptTestLifecycle: Test Lifecycle and Outcomes
+  typescriptTestLifecycle: Setup, Cleanup and Skipped Tests
   typescriptParallelExecution: Parallel Test Execution
+  typescriptJUnitClasses: When You Need a JUnit Class
 nettyLeak: Netty Leak Detection
 restAssured: REST Assured
 sql: Loading SQL before tests
