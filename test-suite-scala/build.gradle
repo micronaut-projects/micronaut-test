@@ -66,7 +66,7 @@ tasks.withType(ScalaCompile).configureEach {
 
 tasks.withType(Test).configureEach {
     useJUnitPlatform {
-        // A misconfigured example that is executed only by NestedConfigurationTest, through its own launcher
-        excludeTags("rejected")
+        // Test classes that other tests execute through their own launcher
+        excludeTags("fixture")
     }
 }

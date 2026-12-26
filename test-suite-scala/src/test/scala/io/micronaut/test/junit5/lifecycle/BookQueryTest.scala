@@ -13,7 +13,7 @@ import scala.compiletime.uninitialized
 @Property(name = "datasources.default.url", value = "jdbc:h2:mem:BookQueryTest;LOCK_TIMEOUT=10000;DB_CLOSE_ON_EXIT=FALSE")
 @Property(name = "datasources.default.username", value = "sa")
 @Property(name = "jpa.default.entity-scan.packages", value = "io.micronaut.test.junit5.lifecycle")
-@Property(name = "jpa.default.properties.hibernate.hbm2ddl.auto", value = "create-drop")
+@Property(name = "jpa.default.properties.hibernate.hbm2ddl.auto", value = "create")
 // tag::clazz[]
 @MicronautTest
 @TestInstance(TestInstance.Lifecycle.PER_CLASS)

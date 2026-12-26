@@ -1,26 +1,27 @@
 package io.micronaut.test.junit5.lifecycle
 
-import io.micronaut.context.annotation.Property
-import io.micronaut.test.extensions.junit5.annotation.MicronautTest
-import org.junit.jupiter.api.Assertions.{assertEquals, fail}
-import org.junit.jupiter.api.MethodOrderer.OrderAnnotation
-import org.junit.jupiter.api.{Disabled, Order, Test, TestMethodOrder}
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Test
+import org.junit.platform.engine.discovery.DiscoverySelectors
+import org.junit.platform.testkit.engine.EngineTestKit
 
-@MicronautTest
-@Property(name = "spec.name", value = "OutcomeListenerTest")
-@TestMethodOrder(classOf[OrderAnnotation])
-class OutcomeListenerTest(listener: OutcomeListener):
+class OutcomeListenerTest:
 
   @Test
-  @Order(1)
-  def first(): Unit = ()
-
-  @Test
-  @Order(2)
-  @Disabled("never runs")
-  def second(): Unit = fail("Should never be executed")
-
-  @Test
-  @Order(3)
   def outcomesAreReported(): Unit =
-    assertEquals(List("first() succeeded", "second() disabled: never runs"), listener.outcomes.toList)
+    EngineTestKit.engine("junit-jupiter")
+      .enableImplicitConfigurationParameters(false)
+      .selectors(DiscoverySelectors.selectClass(classOf[OutcomeFixture]))
+      .execute()
+      .testEvents
+      .assertStatistics(_.succeeded(1).failed(1).aborted(1).skipped(1))
+
+    assertEquals(
+      Set(
+        "passes() succeeded",
+        "fails() failed: org.opentest4j.AssertionFailedError: on purpose",
+        "aborts() aborted",
+        "isDisabled() disabled: never runs"
+      ),
+      OutcomeFixture.listener.outcomes.toSet
+    )

@@ -6,7 +6,7 @@ import jakarta.inject.Singleton
 
 import scala.collection.mutable.ListBuffer
 
-@Requires(property = "spec.name", value = "OutcomeListenerTest")
+@Requires(property = "spec.name", value = "OutcomeFixture")
 // tag::clazz[]
 @Singleton
 class OutcomeListener extends TestExecutionListener:
