@@ -41,3 +41,20 @@ Or for Maven:
     <scope>test</scope>
 </dependency>
 ----
+
+[.multi-language-text.lang-scala]
+--
+For Scala, replace the `testAnnotationProcessor` dependency above with the Micronaut compiler plugin and its runtime support:
+
+.build.gradle
+[source,groovy]
+----
+dependencies {
+    scalaCompilerPlugins "io.micronaut.scala:micronaut-inject-scala_3.9.0:1.0.0-M3" // <1>
+    testRuntimeOnly "io.micronaut.scala:micronaut-runtime-scala:1.0.0-M3"
+}
+----
+<1> The suffix is the full version of the Scala compiler.
+
+See the https://micronaut-projects.github.io/micronaut-scala/latest/guide/[Micronaut Scala documentation] for the complete build configuration.
+--
