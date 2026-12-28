@@ -10,7 +10,7 @@ import spock.lang.Specification
 
 /**
  * An interface compiled before the spec, whose method declares its own bounded type variables,
- * can be mocked from a Spock spec, from Micronaut 5.3.1.
+ * is mockable from a Spock spec.
  */
 @MicronautTest
 @Property(name = "spec.name", value = "GenericMethodMockBeanJavaInterfaceSpec")
