@@ -4,10 +4,6 @@ plugins {
     id("io.micronaut.build.internal.micronaut-test-module")
 }
 
-repositories {
-    mavenCentral()
-}
-
 dependencies {
     implementation(libs.managed.bytebuddy)
 

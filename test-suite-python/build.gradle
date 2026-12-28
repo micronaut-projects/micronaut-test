@@ -3,10 +3,6 @@ plugins {
     id 'io.micronaut.build.internal.python'
 }
 
-repositories {
-    mavenCentral()
-}
-
 dependencies {
     // Annotation processors MUST be testImplementation (not testAnnotationProcessor): the Python
     // compiler takes the compile classpath as its annotation processor path.
