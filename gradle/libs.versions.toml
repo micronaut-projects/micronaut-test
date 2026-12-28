@@ -11,7 +11,7 @@ managed-bytebuddy = "1.18.16-jdk5"
 managed-testcontainers = "2.0.5"
 
 micronaut-platform = "5.2.9"
-micronaut = "5.3.0"
+micronaut = "5.3.3"
 micronaut-data = "5.2.5"
 micronaut-hibernate-validator = "5.1.0"
 micronaut-r2dbc = "7.2.0"
