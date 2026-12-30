@@ -370,6 +370,20 @@ void testEagerSingleton() {
 }</code></pre>
 </div>
 </div>
+<div class="listingblock multi-language-sample">
+<div class="title">Using an HttpClient in a test with eager singleton initialization enabled</div>
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-scala hljs" data-lang="scala">@Inject
+private var server: EmbeddedServer = uninitialized // <b class="conum">(1)</b>
+
+lazy val client: HttpClient =
+  server.getApplicationContext.createBean(classOf[HttpClient], server.getURL) // <b class="conum">(2)</b>
+
+@Test
+def testEagerSingleton(): Unit =
+  assertEquals("eager", client.toBlocking.retrieve("/eager")) // <b class="conum">(3)</b></code></pre>
+</div>
+</div>
 <div class="colist arabic">
 <table>
 <tr>
@@ -385,6 +399,22 @@ void testEagerSingleton() {
 <td>Use the <code>Supplier</code> to get the <code>HttpClient</code> and make the request</td>
 </tr>
 </table>
+</div>
+<div class="openblock multi-language-text lang-scala">
+<div class="content">
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"></i>
+</td>
+<td class="content">
+In Scala, a <code>lazy val</code> takes the place of the <code>Supplier</code>.
+</td>
+</tr>
+</table>
+</div>
+</div>
 </div>
 </div>
 
@@ -1296,6 +1326,33 @@ If you plan to define mock beans you will also need <code>inject-groovy</code> o
 &lt;/dependency&gt;</code></pre>
 </div>
 </div>
+<div class="openblock multi-language-text lang-scala">
+<div class="content">
+<div class="paragraph">
+<p>For Scala, replace the <code>testAnnotationProcessor</code> dependency above with the Micronaut compiler plugin and its runtime support:</p>
+</div>
+<div class="listingblock">
+<div class="title">build.gradle</div>
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-groovy hljs" data-lang="groovy">dependencies {
+    scalaCompilerPlugins "io.micronaut.scala:micronaut-inject-scala_3.9.0:1.0.0-M3" <i class="conum" data-value="1"></i><b>(1)</b>
+    testRuntimeOnly "io.micronaut.scala:micronaut-runtime-scala:1.0.0-M3"
+}</code></pre>
+</div>
+</div>
+<div class="colist arabic">
+<table>
+<tr>
+<td><i class="conum" data-value="1"></i><b>1</b></td>
+<td>The suffix is the full version of the Scala compiler.</td>
+</tr>
+</table>
+</div>
+<div class="paragraph">
+<p>See the <a href="https://micronaut-projects.github.io/micronaut-scala/latest/guide/">Micronaut Scala documentation</a> for the complete build configuration.</p>
+</div>
+</div>
+</div>
 
 <h2 id="writingAMicronautTestWithJUnit5"><a class="anchor" href="#writingAMicronautTestWithJUnit5"></a>5.2 Writing a Micronaut Test with JUnit 5</h2>
 
@@ -1320,6 +1377,15 @@ public interface MathService {
 }</code></pre>
 </div>
 </div>
+<div class="listingblock multi-language-sample">
+<div class="title">The MathService Interface</div>
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-scala hljs" data-lang="scala">package io.micronaut.test.junit5
+
+trait MathService:
+  def compute(num: Int): Int</code></pre>
+</div>
+</div>
 <div class="paragraph">
 <p>And a simple implementation that computes the value times 4 and is defined as a Micronaut bean:</p>
 </div>
@@ -1338,6 +1404,18 @@ class MathServiceImpl implements MathService {
         return num * 4;
     }
 }</code></pre>
+</div>
+</div>
+<div class="listingblock multi-language-sample">
+<div class="title">The MathService implementation</div>
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-scala hljs" data-lang="scala">package io.micronaut.test.junit5
+
+import jakarta.inject.Singleton
+
+@Singleton
+class MathServiceImpl extends MathService:
+  override def compute(num: Int): Int = num * 4</code></pre>
 </div>
 </div>
 <div class="paragraph">
@@ -1374,6 +1452,33 @@ class MathServiceTest {
         );
     }
 }</code></pre>
+</div>
+</div>
+<div class="listingblock multi-language-sample">
+<div class="title">The MathService specification</div>
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-scala hljs" data-lang="scala">package io.micronaut.test.junit5
+
+import io.micronaut.test.extensions.junit5.annotation.MicronautTest
+import jakarta.inject.Inject
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.params.ParameterizedTest
+import org.junit.jupiter.params.provider.CsvSource
+
+import scala.compiletime.uninitialized
+
+@MicronautTest // <b class="conum">(1)</b>
+class MathServiceTest:
+
+  @Inject
+  private var mathService: MathService = uninitialized // <b class="conum">(2)</b>
+
+  @ParameterizedTest
+  @CsvSource(Array("2,8", "3,12"))
+  def testComputeNumToSquare(num: Int, square: Int): Unit =
+    val result = mathService.compute(num) // <b class="conum">(3)</b>
+
+    assertEquals(square, result)</code></pre>
 </div>
 </div>
 <div class="colist arabic">
@@ -1428,6 +1533,22 @@ class MathServiceTest {
 </div>
 <div class="paragraph">
 <p>To ensure that entities can be found during classpath scanning.</p>
+</div>
+<div class="openblock multi-language-text lang-scala">
+<div class="content">
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"></i>
+</td>
+<td class="content">
+In Scala, write these as <code>@MicronautTest(environments = Array("foo", "bar"))</code>, <code>@MicronautTest(application = classOf[Application])</code> and <code>@MicronautTest(packages = Array("foo.bar"))</code>.
+</td>
+</tr>
+</table>
+</div>
+</div>
 </div>
 
 <h2 id="junit5TransactionSemantics"><a class="anchor" href="#junit5TransactionSemantics"></a>5.4 Transaction semantics</h2>
@@ -1589,6 +1710,43 @@ class MathMockServiceTest {
 }</code></pre>
 </div>
 </div>
+<div class="listingblock multi-language-sample">
+<div class="title">The MathService specification</div>
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-scala hljs" data-lang="scala">package io.micronaut.test.junit5
+
+import io.micronaut.test.annotation.MockBean
+import io.micronaut.test.extensions.junit5.annotation.MicronautTest
+import jakarta.inject.Inject
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.params.ParameterizedTest
+import org.junit.jupiter.params.provider.CsvSource
+import org.mockito.Mockito.{mock, verify, when}
+
+import scala.compiletime.uninitialized
+
+@MicronautTest
+class MathMockServiceTest:
+
+  @Inject
+  private var mathService: MathService = uninitialized // <b class="conum">(3)</b>
+
+  @ParameterizedTest
+  @CsvSource(Array("2,4", "3,9"))
+  def testComputeNumToSquare(num: Int, square: Int): Unit =
+    when(mathService.compute(10))
+      .thenAnswer(_ =&gt; num * num)
+
+    val result = mathService.compute(10)
+
+    assertEquals(square, result)
+    verify(mathService).compute(10) // <b class="conum">(4)</b>
+
+  @MockBean(classOf[MathServiceImpl]) // <b class="conum">(1)</b>
+  def mathServiceMock(): MathService =
+    mock(classOf[MathService]) // <b class="conum">(2)</b></code></pre>
+</div>
+</div>
 <div class="colist arabic">
 <table>
 <tr>
@@ -1623,6 +1781,22 @@ Give <code>@MockBean</code> the type it replaces, for example <code>@MockBean(Ma
 </td>
 </tr>
 </table>
+</div>
+<div class="openblock multi-language-text lang-scala">
+<div class="content">
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"></i>
+</td>
+<td class="content">
+In Scala, inject the mock into a <code>private var</code>. Through the constructor or into a public <code>var</code> the test receives a proxy of the mock, which Mockito&#8217;s <code>verify</code> rejects.
+</td>
+</tr>
+</table>
+</div>
+</div>
 </div>
 
 <h2 id="junit5MockingCollaborators"><a class="anchor" href="#junit5MockingCollaborators"></a>5.6 Mocking Collaborators</h2>
@@ -1659,6 +1833,22 @@ public class MathController {
         return String.valueOf(mathService.compute(number));
     }
 }</code></pre>
+</div>
+</div>
+<div class="listingblock multi-language-sample">
+<div class="title">The MathController</div>
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-scala hljs" data-lang="scala">package io.micronaut.test.junit5
+
+import io.micronaut.http.MediaType
+import io.micronaut.http.annotation.{Controller, Get}
+
+@Controller("/math")
+class MathController(mathService: MathService):
+
+  @Get(uri = "/compute/{number}", processes = Array(MediaType.TEXT_PLAIN))
+  def compute(number: Int): String =
+    mathService.compute(number).toString</code></pre>
 </div>
 </div>
 <div class="paragraph">
@@ -1720,6 +1910,50 @@ class MathCollaboratorTest {
 }</code></pre>
 </div>
 </div>
+<div class="listingblock multi-language-sample">
+<div class="title">Mocking Collaborators</div>
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-scala hljs" data-lang="scala">package io.micronaut.test.junit5
+
+import io.micronaut.http.HttpRequest
+import io.micronaut.http.client.HttpClient
+import io.micronaut.http.client.annotation.Client
+import io.micronaut.test.annotation.MockBean
+import io.micronaut.test.extensions.junit5.annotation.MicronautTest
+import jakarta.inject.Inject
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.params.ParameterizedTest
+import org.junit.jupiter.params.provider.CsvSource
+import org.mockito.Mockito.{mock, verify, when}
+
+import scala.compiletime.uninitialized
+
+@MicronautTest
+class MathCollaboratorTest:
+
+  @Inject
+  private var mathService: MathService = uninitialized
+
+  @Inject
+  @Client("/")
+  private var client: HttpClient = uninitialized // <b class="conum">(2)</b>
+
+  @ParameterizedTest
+  @CsvSource(Array("2,4", "3,9"))
+  def testComputeNumToSquare(num: Int, square: Int): Unit =
+    when(mathService.compute(num))
+      .thenAnswer(_ =&gt; num * num)
+
+    val result = client.toBlocking.retrieve(HttpRequest.GET[Any](s"/math/compute/$num"), classOf[Int]) // <b class="conum">(3)</b>
+
+    assertEquals(square, result)
+    verify(mathService).compute(num) // <b class="conum">(4)</b>
+
+  @MockBean(classOf[MathServiceImpl]) // <b class="conum">(1)</b>
+  def mathServiceMock(): MathService =
+    mock(classOf[MathService])</code></pre>
+</div>
+</div>
 <div class="colist arabic">
 <table>
 <tr>
@@ -1764,6 +1998,16 @@ PlainHandler plainHandler() {
 }</code></pre>
 </div>
 </div>
+<div class="listingblock multi-language-sample">
+<div class="title">Mocking a qualified bean</div>
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-scala hljs" data-lang="scala">@MockBean(classOf[PlainHandler])
+@Handler("plain") // <b class="conum">(1)</b>
+def plainHandler(): PlainHandler =
+  new PlainHandler:
+    override def handle(): String = "mock"</code></pre>
+</div>
+</div>
 <div class="colist arabic">
 <table>
 <tr>
@@ -1785,13 +2029,24 @@ PlainHandler plainHandler() {
 <div class="paragraph">
 <p>Since <code>@MicronautTest</code> turns tests into beans themselves, it means you can use the <code>@Requires</code> annotation on the test to enable/disable tests. For example:</p>
 </div>
-<div class="listingblock">
+<div class="listingblock multi-language-sample">
 <div class="content">
 <pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">@MicronautTest
 @Requires(env = "my-env")
 class RequiresTest {
     ...
 }</code></pre>
+</div>
+</div>
+<div class="listingblock multi-language-sample">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-scala hljs" data-lang="scala">@MicronautTest
+@Requires(env = Array("my-env"))
+class RequiresTest:
+
+  @Test
+  def runsOnlyInMyEnv(environment: Environment): Unit =
+    assertTrue(environment.getActiveNames.contains("my-env"))</code></pre>
 </div>
 </div>
 <div class="paragraph">
@@ -1853,8 +2108,62 @@ class PropertyValueTest {
 }</code></pre>
 </div>
 </div>
+<div class="listingblock multi-language-sample">
+<div class="title">Using <code>@Property</code></div>
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-scala hljs" data-lang="scala">package io.micronaut.test.junit5
+
+import io.micronaut.context.annotation.Property
+import io.micronaut.test.extensions.junit5.annotation.MicronautTest
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.MethodOrderer.OrderAnnotation
+import org.junit.jupiter.api.{Order, Test, TestMethodOrder}
+
+import scala.compiletime.uninitialized
+
+@MicronautTest
+@Property(name = "foo.bar", value = "stuff")
+@TestMethodOrder(classOf[OrderAnnotation])
+class PropertyValueTest:
+
+  @Property(name = "foo.bar")
+  private var value: String = uninitialized
+
+  @Test
+  @Order(1)
+  def testInitialValue(): Unit =
+    assertEquals("stuff", value)
+
+  @Property(name = "foo.bar", value = "changed")
+  @Test
+  @Order(2)
+  def testValueChanged(): Unit =
+    assertEquals("changed", value)
+
+  @Test
+  @Order(3)
+  def testValueRestored(): Unit =
+    assertEquals("stuff", value)</code></pre>
+</div>
+</div>
 <div class="paragraph">
 <p>Note that when a <code>@Property</code> is defined at the test method level, it causes a <code>RefreshEvent</code> to be triggered which will update any <code>@ConfigurationProperties</code> related  to the property.</p>
+</div>
+<div class="openblock multi-language-text lang-scala">
+<div class="content">
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"></i>
+</td>
+<td class="content">
+In Scala, declare a field annotated with <code>@Property</code> as <code>private var</code>. Micronaut Scala 1.0.0-M3 does not inject a public <code>var</code> that only has <code>@Property</code>.
+</td>
+</tr>
+</table>
+</div>
+</div>
 </div>
 <div class="paragraph">
 <p>Alternatively you can specify additional <code>propertySources</code> in any supported format (YAML, JSON, Java properties file etc.) using the <code>@MicronautTest</code> annotation:</p>
@@ -1893,6 +2202,31 @@ class FilePropertySourceTest {
         Assertions.assertEquals("file", val);
     }
 }</code></pre>
+</div>
+</div>
+<div class="listingblock multi-language-sample">
+<div class="title">Using <code>propertySources</code> stored in files</div>
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-scala hljs" data-lang="scala">package io.micronaut.test.junit5
+
+import io.micronaut.context.annotation.Property
+import io.micronaut.test.extensions.junit5.annotation.MicronautTest
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Test
+
+@MicronautTest(propertySources = Array("myprops.properties"))
+class PropertySourceTest(@Property(name = "foo.bar") value: String):
+
+  @Test
+  def testPropertySource(): Unit =
+    assertEquals("foo", value)
+
+@MicronautTest(propertySources = Array("file:src/test/resources/io/micronaut/test/junit5/fileprops.properties"))
+class FilePropertySourceTest(@Property(name = "foo.file") value: String):
+
+  @Test
+  def testFilePropertySource(): Unit =
+    assertEquals("file", value)</code></pre>
 </div>
 </div>
 <div class="paragraph">
@@ -1955,6 +2289,38 @@ class PropertySourceMapTest implements TestPropertyProvider {
         );
     }
 }</code></pre>
+</div>
+</div>
+<div class="listingblock multi-language-sample">
+<div class="title">Using the <code>TestPropertyProvider</code> interface</div>
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-scala hljs" data-lang="scala">package io.micronaut.test.junit5
+
+import io.micronaut.context.annotation.Property
+import io.micronaut.test.extensions.junit5.annotation.MicronautTest
+import io.micronaut.test.support.TestPropertyProvider
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.{Test, TestInstance}
+
+import scala.compiletime.uninitialized
+import scala.jdk.CollectionConverters.*
+
+@MicronautTest
+@TestInstance(TestInstance.Lifecycle.PER_CLASS)
+class PropertySourceMapTest extends TestPropertyProvider:
+
+  @Property(name = "foo.bar")
+  private var value: String = uninitialized
+
+  @Test
+  def testPropertySource(): Unit =
+    assertEquals("one", value)
+
+  override def getProperties: java.util.Map[String, String] =
+    Map(
+      "foo.bar" -&gt; "one",
+      "foo.baz" -&gt; "two"
+    ).asJava</code></pre>
 </div>
 </div>
 <div class="admonitionblock note">
@@ -2051,6 +2417,55 @@ class MyServiceStuff implements MyService {}
 class MyServiceChanged implements MyService {}</code></pre>
 </div>
 </div>
+<div class="listingblock multi-language-sample">
+<div class="title">Combining <code>@Requires</code> and <code>@Property</code> in a <code>@Refreshable</code> test class.</div>
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-scala hljs" data-lang="scala">package io.micronaut.test.junit5
+
+import io.micronaut.context.annotation.{Property, Requires}
+import io.micronaut.test.extensions.junit5.annotation.MicronautTest
+import jakarta.inject.{Inject, Singleton}
+import org.junit.jupiter.api.Assertions.assertInstanceOf
+import org.junit.jupiter.api.MethodOrderer.OrderAnnotation
+import org.junit.jupiter.api.{Order, Test, TestMethodOrder}
+
+import scala.compiletime.uninitialized
+
+@MicronautTest(rebuildContext = true)
+@Property(name = "foo.bar", value = "stuff")
+@TestMethodOrder(classOf[OrderAnnotation])
+class PropertyValueRequiresTest:
+
+  @Inject
+  private var myService: MyService = uninitialized
+
+  @Test
+  @Order(1)
+  def testInitialValue(): Unit =
+    assertInstanceOf(classOf[MyServiceStuff], myService)
+
+  @Property(name = "foo.bar", value = "changed")
+  @Test
+  @Order(2)
+  def testValueChanged(): Unit =
+    assertInstanceOf(classOf[MyServiceChanged], myService)
+
+  @Test
+  @Order(3)
+  def testValueRestored(): Unit =
+    assertInstanceOf(classOf[MyServiceStuff], myService)
+
+trait MyService
+
+@Singleton
+@Requires(property = "foo.bar", value = "stuff")
+class MyServiceStuff extends MyService
+
+@Singleton
+@Requires(property = "foo.bar", value = "changed")
+class MyServiceChanged extends MyService</code></pre>
+</div>
+</div>
 
 <h2 id="junit5TestingExternalServers"><a class="anchor" href="#junit5TestingExternalServers"></a>5.10 Testing External Servers</h2>
 
@@ -2079,6 +2494,15 @@ class MyServiceChanged implements MyService {}</code></pre>
 <pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">@Property(
     name = TestExecutableEmbeddedServer.PROPERTY,
     value = "src/test/apps/test-app.jar"
+)</code></pre>
+</div>
+</div>
+<div class="listingblock multi-language-sample">
+<div class="title">Using <code>micronaut.test.server.executable</code></div>
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-scala hljs" data-lang="scala">@Property(
+  name = TestExecutableEmbeddedServer.PROPERTY,
+  value = "../test-junit5/src/test/apps/test-app.jar"
 )</code></pre>
 </div>
 </div>
@@ -2141,6 +2565,42 @@ class DisableResolveParametersTest {
 }</code></pre>
 </div>
 </div>
+<div class="listingblock multi-language-sample">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-scala hljs" data-lang="scala">package io.micronaut.test.junit5
+
+import io.micronaut.context.annotation.{Property, Requires}
+import io.micronaut.test.extensions.junit5.annotation.MicronautTest
+import jakarta.inject.Singleton
+import org.junit.jupiter.api.Assertions.assertNotNull
+import org.junit.jupiter.api.{Disabled, Test}
+import org.junit.jupiter.params.ParameterizedTest
+import org.junit.jupiter.params.provider.{Arguments, MethodSource}
+
+import java.util.stream.Stream
+
+@Property(name = "spec.name", value = "DisableResolveParametersTest")
+@MicronautTest(resolveParameters = false)
+class DisableResolveParametersTest:
+
+  @ParameterizedTest
+  @MethodSource(Array("fooArgs"))
+  def foo(arg: Foo): Unit = // <b class="conum">(1)</b>
+    assertNotNull(arg)
+
+  @Test
+  @Disabled("Doesn't work with resolverParameters set to false") // <b class="conum">(2)</b>
+  def bar(arg: Foo): Unit =
+    assertNotNull(arg)
+
+object DisableResolveParametersTest:
+  def fooArgs(): Stream[Arguments] = Stream.of(Arguments.of(Foo()))
+
+@Requires(property = "spec.name", value = "DisableResolveParametersTest")
+@Singleton
+class Foo</code></pre>
+</div>
+</div>
 <div class="colist arabic">
 <table>
 <tr>
@@ -2152,6 +2612,22 @@ class DisableResolveParametersTest {
 <td>Throws exception since method injection is completely disabled by <code>resolveParameters = false</code></td>
 </tr>
 </table>
+</div>
+<div class="openblock multi-language-text lang-scala">
+<div class="content">
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"></i>
+</td>
+<td class="content">
+In Scala, declare the method that <code>@MethodSource</code> names in the companion object of the test class.
+</td>
+</tr>
+</table>
+</div>
+</div>
 </div>
 
 <h2 id="junit5TestLifecycle"><a class="anchor" href="#junit5TestLifecycle"></a>5.12 Test Lifecycle and Outcomes</h2>
@@ -2168,7 +2644,7 @@ class DisableResolveParametersTest {
 <div class="paragraph">
 <p><a href="../api/io/micronaut/test/context/TestExecutionListener.html">TestExecutionListener</a> beans are notified as a test class runs. Alongside the <code>before*</code>/<code>after*</code> callbacks, four callbacks report how each test actually ended:</p>
 </div>
-<div class="listingblock">
+<div class="listingblock multi-language-sample">
 <div class="content">
 <pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">@Singleton
 public class OutcomeListener implements TestExecutionListener {
@@ -2187,6 +2663,26 @@ public class OutcomeListener implements TestExecutionListener {
     @Override
     public void testDisabled(TestContext testContext, @Nullable String reason) { } <i class="conum" data-value="3"></i><b>(3)</b>
 }</code></pre>
+</div>
+</div>
+<div class="listingblock multi-language-sample">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-scala hljs" data-lang="scala">@Singleton
+class OutcomeListener extends TestExecutionListener:
+
+  val outcomes: ListBuffer[String] = ListBuffer.empty
+
+  override def testSuccessful(testContext: TestContext): Unit =
+    outcomes += s"${testContext.getTestName} succeeded"
+
+  override def testFailed(testContext: TestContext): Unit = // <b class="conum">(1)</b>
+    outcomes += s"${testContext.getTestName} failed: ${testContext.getTestException}"
+
+  override def testAborted(testContext: TestContext): Unit = // <b class="conum">(2)</b>
+    outcomes += s"${testContext.getTestName} aborted"
+
+  override def testDisabled(testContext: TestContext, reason: String): Unit = // <b class="conum">(3)</b>
+    outcomes += s"${testContext.getTestName} disabled: $reason"</code></pre>
 </div>
 </div>
 <div class="colist arabic">
@@ -2223,7 +2719,7 @@ These four callbacks are fired by the JUnit 5 integration. On Spock and Kotest t
 <div class="paragraph">
 <p>The test instance is injected from the application context, so <code>@PostConstruct</code> on a test class is called. <code>@PreDestroy</code> is called too, once per test instance - after each test method under the default <code>PER_METHOD</code> lifecycle, and once after the class under <code>@TestInstance(PER_CLASS)</code>. A test class may therefore acquire a resource in <code>@PostConstruct</code> and release it in <code>@PreDestroy</code>:</p>
 </div>
-<div class="listingblock">
+<div class="listingblock multi-language-sample">
 <div class="content">
 <pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">@MicronautTest
 class ResourceTest {
@@ -2240,6 +2736,22 @@ class ResourceTest {
         Files.deleteIfExists(workspace);
     }
 }</code></pre>
+</div>
+</div>
+<div class="listingblock multi-language-sample">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-scala hljs" data-lang="scala">@MicronautTest
+class ResourceTest:
+
+  private var workspace: Path = uninitialized
+
+  @PostConstruct
+  def open(): Unit =
+    workspace = Files.createTempDirectory("test")
+
+  @PreDestroy
+  def close(): Unit =
+    Files.deleteIfExists(workspace)</code></pre>
 </div>
 </div>
 <div class="admonitionblock tip">
@@ -2270,7 +2782,7 @@ For a temporary directory specifically, prefer JUnit&#8217;s own <code>@TempDir<
 </li>
 </ul>
 </div>
-<div class="listingblock">
+<div class="listingblock multi-language-sample">
 <div class="content">
 <pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">@MicronautTest
 class ReportTest {
@@ -2284,6 +2796,20 @@ class ReportTest {
 }</code></pre>
 </div>
 </div>
+<div class="listingblock multi-language-sample">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-scala hljs" data-lang="scala">@MicronautTest
+class ReportTest:
+  import ReportTest.report
+
+object ReportTest:
+  var report: Report = uninitialized
+
+  @BeforeAll
+  def buildReport(reportService: ReportService): Unit = // <b class="conum">(1)</b>
+    report = reportService.build()</code></pre>
+</div>
+</div>
 <div class="colist arabic">
 <table>
 <tr>
@@ -2292,10 +2818,26 @@ class ReportTest {
 </tr>
 </table>
 </div>
+<div class="openblock multi-language-text lang-scala">
+<div class="content">
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"></i>
+</td>
+<td class="content">
+In Scala, declare a <code>static</code> <code>@BeforeAll</code> or <code>@AfterAll</code> method in the companion object of the test class.
+</td>
+</tr>
+</table>
+</div>
+</div>
+</div>
 <div class="paragraph">
 <p>The test transaction described in <a href="#junit5TransactionSemantics">Transaction semantics</a> wraps each test method and is rolled back after it, so it does not cover <code>@BeforeAll</code> or <code>@AfterAll</code>: data written there would otherwise be rolled back by the first test. To write data once for the whole class, give a non-static <code>@BeforeAll</code> or <code>@AfterAll</code> method its own transaction with <code>io.micronaut.transaction.annotation.Transactional</code>, or use <code>TransactionOperations</code> directly:</p>
 </div>
-<div class="listingblock">
+<div class="listingblock multi-language-sample">
 <div class="content">
 <pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">@MicronautTest
 @TestInstance(TestInstance.Lifecycle.PER_CLASS)
@@ -2310,6 +2852,21 @@ class BookQueryTest {
         entityManager.persist(new Book("The Stand"));
     }
 }</code></pre>
+</div>
+</div>
+<div class="listingblock multi-language-sample">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-scala hljs" data-lang="scala">@MicronautTest
+@TestInstance(TestInstance.Lifecycle.PER_CLASS)
+class BookQueryTest:
+
+  @Inject
+  private var entityManager: EntityManager = uninitialized
+
+  @BeforeAll
+  @Transactional // <b class="conum">(1)</b>
+  def insertBooks(): Unit =
+    entityManager.persist(Book("The Stand"))</code></pre>
 </div>
 </div>
 <div class="colist arabic">
@@ -2332,7 +2889,7 @@ class BookQueryTest {
 <div class="paragraph">
 <p><code>@Nested</code> is the way to run several groups of tests against a single context. A nested class reuses the application context - and the beans, mocks and properties in it - of its outermost enclosing class, so an expensive context is paid for once no matter how many nested groups a class contains:</p>
 </div>
-<div class="listingblock">
+<div class="listingblock multi-language-sample">
 <div class="content">
 <pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">@MicronautTest
 class OrderServiceTest {
@@ -2356,6 +2913,26 @@ class OrderServiceTest {
         }
     }
 }</code></pre>
+</div>
+</div>
+<div class="listingblock multi-language-sample">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-scala hljs" data-lang="scala">@MicronautTest
+class OrderServiceTest(orderService: OrderService): // <b class="conum">(1)</b>
+
+  @Nested
+  class Placing:
+
+    @Test
+    def placesAnOrder(): Unit =
+      assertEquals("placed book", orderService.place("book"))
+
+  @Nested
+  class Cancelling:
+
+    @Test
+    def cancelsAnOrder(): Unit = // <b class="conum">(2)</b>
+      assertEquals("cancelled book", orderService.cancel("book"))</code></pre>
 </div>
 </div>
 <div class="colist arabic">
@@ -2400,7 +2977,7 @@ If the slow part of a test suite is a database or a container rather than the co
 <div class="paragraph">
 <p>Sharing the enclosing class&#8217;s context has a consequence: configuration declared on the nested class itself has nowhere to go, so declaring it is an error:</p>
 </div>
-<div class="listingblock">
+<div class="listingblock multi-language-sample">
 <div class="content">
 <pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">@MicronautTest
 class OuterTest {
@@ -2410,6 +2987,19 @@ class OuterTest {
     class Inner {
     }
 }</code></pre>
+</div>
+</div>
+<div class="listingblock multi-language-sample">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-scala hljs" data-lang="scala">@MicronautTest
+class OuterTest:
+
+  @Nested
+  @Property(name = "some.key", value = "value") // <b class="conum">(1)</b>
+  class Inner:
+
+    @Test
+    def neverRuns(): Unit = ()</code></pre>
 </div>
 </div>
 <div class="colist arabic">
@@ -2532,7 +3122,7 @@ Every additional concurrent class is another live application context, connectio
 <div class="paragraph">
 <p>If a test class genuinely is thread-safe - no mocks, no method level <code>@Property</code>, no transactional fixtures, no shared bean state - declare <code>@Execution(CONCURRENT)</code> on the class to opt it out of the lock:</p>
 </div>
-<div class="listingblock">
+<div class="listingblock multi-language-sample">
 <div class="content">
 <pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">@MicronautTest
 @Execution(ExecutionMode.CONCURRENT) <i class="conum" data-value="1"></i><b>(1)</b>
@@ -2544,6 +3134,18 @@ class ReadOnlyEndpointTest {
         // ...
     }
 }</code></pre>
+</div>
+</div>
+<div class="listingblock multi-language-sample">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-scala hljs" data-lang="scala">@MicronautTest
+@Execution(ExecutionMode.CONCURRENT) // <b class="conum">(1)</b>
+class ReadOnlyEndpointTest(@Client("/") client: HttpClient):
+
+  @ParameterizedTest
+  @ValueSource(strings = Array("1", "2", "3"))
+  def endpointResponds(number: String): Unit =
+    assertEquals(number.toInt * 4, client.toBlocking.retrieve(s"/math/compute/$number").toInt)</code></pre>
 </div>
 </div>
 <div class="colist arabic">
@@ -5047,6 +5649,27 @@ public class RestAssuredHelloWorldTest {
 }</code></pre>
 </div>
 </div>
+<div class="listingblock multi-language-sample">
+<div class="title">REST-Assured Example</div>
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-scala hljs" data-lang="scala">package io.micronaut.test.rest.assured
+
+import io.micronaut.test.extensions.junit5.annotation.MicronautTest
+import io.restassured.specification.RequestSpecification
+import org.hamcrest.CoreMatchers.is
+import org.junit.jupiter.api.Test
+
+@MicronautTest
+class RestAssuredHelloWorldTest:
+
+  @Test
+  def testHelloWorld(spec: RequestSpecification): Unit =
+    spec
+      .when().get("/hello/world")
+      .`then`().statusCode(200)
+        .body(is("Hello World"))</code></pre>
+</div>
+</div>
 <div class="admonitionblock tip">
 <table>
 <tr>
@@ -5259,6 +5882,30 @@ class SqlDatasourceTest:
         return result</code></pre>
 </div>
 </div>
+<div class="listingblock multi-language-sample">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-scala hljs" data-lang="scala">@MicronautTest(transactionMode = TransactionMode.SINGLE_TRANSACTION)
+@Property(name = "datasources.default.dialect", value = "H2")
+@Property(name = "datasources.default.driverClassName", value = "org.h2.Driver")
+@Property(name = "datasources.default.schema-generate", value = "CREATE_DROP")
+@Property(name = "datasources.default.url", value = "jdbc:h2:mem:SqlDatasourceTest;LOCK_TIMEOUT=10000;DB_CLOSE_ON_EXIT=FALSE")
+@Property(name = "datasources.default.username", value = "sa")
+@Sql(Array("classpath:create.sql", "classpath:datasource_1_insert.sql")) // <b class="conum">(1)</b>
+class SqlDatasourceTest(dataSource: DataSource):
+
+  @Test
+  def dataIsInserted(): Unit =
+    assertEquals(List("Aardvark", "Albatross"), readAllNames(dataSource))
+
+  def readAllNames(dataSource: DataSource): List[String] =
+    Using.Manager { use =&gt;
+      val connection = use(dataSource.getConnection)
+      val statement = use(connection.prepareStatement("select name from MyTable order by id"))
+      val resultSet = use(statement.executeQuery())
+      Iterator.continually(resultSet).takeWhile(_.next()).map(_.getString(1)).toList
+    }.get</code></pre>
+</div>
+</div>
 <div class="colist arabic">
 <table>
 <tr>
@@ -5277,6 +5924,11 @@ To run the scripts at a different phase, we can specify the <code>phase</code> a
 <div class="listingblock multi-language-sample">
 <div class="content">
 <pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">@Sql(scripts = "classpath:rollbacktwoproducts.sql", phase = Sql.Phase.AFTER_EACH) // <b class="conum">(1)</b></code></pre>
+</div>
+</div>
+<div class="listingblock multi-language-sample">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-scala hljs" data-lang="scala">@Sql(scripts = Array("classpath:rollbacktwoproducts.sql"), phase = Sql.Phase.AFTER_EACH) // <b class="conum">(1)</b></code></pre>
 </div>
 </div>
 <div class="colist arabic">
@@ -5439,6 +6091,38 @@ class SqlNamedDatasourceTest(
 })</code></pre>
 </div>
 </div>
+<div class="listingblock multi-language-sample">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-scala hljs" data-lang="scala">@MicronautTest
+@Sql(dataSourceName = "one", value = Array("classpath:create.sql", "classpath:datasource_1_insert.sql")) // <b class="conum">(1)</b>
+@Property(name = "datasources.one.dialect", value = "H2")
+@Property(name = "datasources.one.driverClassName", value = "org.h2.Driver")
+@Property(name = "datasources.one.schema-generate", value = "CREATE_DROP")
+@Property(name = "datasources.one.url", value = "jdbc:h2:mem:databaseOne;LOCK_TIMEOUT=10000;DB_CLOSE_ON_EXIT=FALSE")
+@Property(name = "datasources.one.username", value = "sa")
+
+@Sql(dataSourceName = "two", scripts = Array("classpath:create.sql", "classpath:datasource_2_insert.sql")) // <b class="conum">(1)</b>
+@Property(name = "datasources.two.dialect", value = "H2")
+@Property(name = "datasources.two.driverClassName", value = "org.h2.Driver")
+@Property(name = "datasources.two.schema-generate", value = "CREATE_DROP")
+@Property(name = "datasources.two.url", value = "jdbc:h2:mem:databaseTwo;LOCK_TIMEOUT=10000;DB_CLOSE_ON_EXIT=FALSE")
+@Property(name = "datasources.two.username", value = "sa")
+class SqlNamedDatasourceTest(@Named("one") dataSource1: DataSource, @Named("two") dataSource2: DataSource):
+
+  @Test
+  def dataIsInserted(): Unit =
+    assertEquals(List("Aardvark", "Albatross"), readAllNames(dataSource1))
+    assertEquals(List("Bear", "Bumblebee"), readAllNames(dataSource2))
+
+  def readAllNames(dataSource: DataSource): List[String] =
+    Using.Manager { use =&gt;
+      val connection = use(dataSource.getConnection)
+      val statement = use(connection.prepareStatement("select name from MyTable order by id"))
+      val resultSet = use(statement.executeQuery())
+      Iterator.continually(resultSet).takeWhile(_.next()).map(_.getString(1)).toList
+    }.get</code></pre>
+</div>
+</div>
 <div class="colist arabic">
 <table>
 <tr>
@@ -5485,6 +6169,33 @@ class MySqlConnectionTest implements TestPropertyProvider {
         assertEquals("Albatross", result);
     }
 }</code></pre>
+</div>
+</div>
+<div class="listingblock multi-language-sample">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-scala hljs" data-lang="scala">@MicronautTest
+@Property(name = "r2dbc.datasources.default.db-type", value = "mysql")
+@Sql(value = Array("classpath:create.sql", "classpath:datasource_1_insert.sql"), resourceType = classOf[ConnectionFactory])
+@TestInstance(TestInstance.Lifecycle.PER_CLASS)
+@Testcontainers(disabledWithoutDocker = true)
+class MySqlConnectionTest extends TestPropertyProvider:
+
+  override def getProperties: java.util.Map[String, String] = MySQL.properties
+
+  @Inject
+  private var connectionFactory: ConnectionFactory = uninitialized
+
+  @Test
+  def testSqlHasBeenInjected(): Unit =
+    val result = Flux.usingWhen[String, Connection](
+      Flux.from(connectionFactory.create()),
+      connection =&gt;
+        Flux.from(connection.createStatement("SELECT name from MyTable where id = 2").execute())
+          .flatMap(_.map((row, _) =&gt; row.get(0, classOf[String]))),
+      _.close()
+    ).blockFirst()
+
+    assertEquals("Albatross", result)</code></pre>
 </div>
 </div>
 </div>
