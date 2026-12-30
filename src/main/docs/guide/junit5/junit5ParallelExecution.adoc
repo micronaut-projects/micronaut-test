@@ -37,7 +37,7 @@ TIP: Every additional concurrent class is another live application context, conn
 
 If a test class genuinely is thread-safe - no mocks, no method level `@Property`, no transactional fixtures, no shared bean state - declare `@Execution(CONCURRENT)` on the class to opt it out of the lock:
 
-[source,java]
+[source.multi-language-sample,java]
 ----
 @MicronautTest
 @Execution(ExecutionMode.CONCURRENT) // <1>
@@ -50,6 +50,9 @@ class ReadOnlyEndpointTest {
     }
 }
 ----
+
+snippet::io.micronaut.test.junit5.ReadOnlyEndpointTest[project="test-suite-scala", language="scala", tags="clazz"]
+
 <1> Declared directly on the class. An execution mode that only comes from a configuration parameter is *not* treated as an opt-out, because it says nothing about whether this particular class was written to be thread-safe.
 
 From that point the thread safety of the test class, of the beans it injects and of any `TestExecutionListener` on its classpath is yours to guarantee. In particular, Micronaut Data's transaction support keeps one transaction per context, so a class using `@Transactional` fixtures must not opt out.
