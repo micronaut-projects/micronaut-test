@@ -37,5 +37,6 @@ include "test-rest-assured"
 include 'test-suite-sql-r2dbc'
 include 'test-suite-at-sql-jpa'
 include 'test-suite-python'
+include 'test-suite-scala'
 include 'test-suite-typescript'
 include 'test-type-pollution'

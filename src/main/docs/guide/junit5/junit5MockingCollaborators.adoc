@@ -2,9 +2,13 @@ Note that in most cases you won't define a `@MockBean` and inject it, only to ve
 
 snippet::io.micronaut.test.junit5.MathController[project="test-junit5", language="java", title="The MathController"]
 
+snippet::io.micronaut.test.junit5.MathController[project="test-suite-scala", language="scala", title="The MathController"]
+
 The above controller uses the `MathService` to expose a `/math/compute/{number}` endpoint. See the following example for a test that tests interaction with the mock collaborator:
 
 snippet::io.micronaut.test.junit5.MathCollaboratorTest[project="test-junit5", language="java", title="Mocking Collaborators"]
+
+snippet::io.micronaut.test.junit5.MathCollaboratorTest[project="test-suite-scala", language="scala", title="Mocking Collaborators"]
 
 <1> Like the previous example a Mock is defined using `@MockBean`
 <2> This time we inject an instance of `HttpClient` to test the controller.
@@ -18,5 +22,7 @@ For Factory injected beans, you can use Factory Replacement to inject Mocks. Ref
 If the bean you replace has a qualifier, such as `@Named` or your own `@Qualifier` annotation, and is injected through it, declare the same qualifier annotation on the `@MockBean`. A mock does not take on the qualifiers of the bean it replaces, so without it the qualified injection point finds no bean. The `named` member of `@MockBean` only selects which bean to replace and does not qualify the mock. The qualifier's `@Target` must include `METHOD`, or `FIELD` for a mock declared on a field:
 
 snippet::io.micronaut.test.junit5.mockbean.QualifiedMockBeanTest[project="test-junit5", language="java", tags="mock", indent=0, title="Mocking a qualified bean"]
+
+snippet::io.micronaut.test.junit5.mockbean.QualifiedMockBeanTest[project="test-suite-scala", language="scala", tags="mock", indent=0, title="Mocking a qualified bean"]
 
 <1> The same qualifier, `@Handler("plain")`, that the replaced bean declares and the injection point uses.

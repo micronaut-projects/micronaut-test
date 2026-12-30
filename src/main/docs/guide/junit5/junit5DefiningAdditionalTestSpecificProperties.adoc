@@ -2,11 +2,20 @@ You can define additional test specific properties using the `@Property` annotat
 
 snippet::io.micronaut.test.junit5.PropertyValueTest[project="test-junit5", language="java", title="Using `@Property`"]
 
+snippet::io.micronaut.test.junit5.PropertyValueTest[project="test-suite-scala", language="scala", title="Using `@Property`"]
+
 Note that when a `@Property` is defined at the test method level, it causes a `RefreshEvent` to be triggered which will update any `@ConfigurationProperties` related  to the property.
+
+[.multi-language-text.lang-scala]
+--
+NOTE: In Scala, declare a field annotated with `@Property` as `private var`. Micronaut Scala 1.0.0-M3 does not inject a public `var` that only has `@Property`.
+--
 
 Alternatively you can specify additional `propertySources` in any supported format (YAML, JSON, Java properties file etc.) using the `@MicronautTest` annotation:
 
 snippet::io.micronaut.test.junit5.PropertySourceTest[project="test-junit5", language="java", title="Using `propertySources` stored in files"]
+
+snippet::io.micronaut.test.junit5.PropertySourceTest[project="test-suite-scala", language="scala", title="Using `propertySources` stored in files"]
 
 The above example expects a file located at `src/test/resources/io/micronaut/test/junit5/myprops.properties`. You can however use a prefix to indicate where the file should be searched for. The following are valid values:
 
@@ -21,5 +30,7 @@ If you need more dynamic property definition or the property you want to define 
 For example:
 
 snippet::io.micronaut.test.junit5.PropertySourceMapTest[project="test-junit5", language="java", title="Using the `TestPropertyProvider` interface"]
+
+snippet::io.micronaut.test.junit5.PropertySourceMapTest[project="test-suite-scala", language="scala", title="Using the `TestPropertyProvider` interface"]
 
 NOTE: When using `TestPropertyProvider` your test must use JUnit's `PER_CLASS` test instance lifecycle, for example with `@TestInstance(TestInstance.Lifecycle.PER_CLASS)`. The properties are resolved from the test instance before the Micronaut context starts.
