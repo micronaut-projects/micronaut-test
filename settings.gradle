@@ -21,6 +21,8 @@ micronautBuild {
     importMicronautCatalog("micronaut-r2dbc")
     importMicronautCatalog("micronaut-reactor")
     importMicronautCatalog("micronaut-hibernate-validator")
+    // until Micronaut Core 5.4.0 is released
+    requiresDevelopmentVersion("micronaut-core", "claude/typescript-spike-tsc-api")
 }
 
 rootProject.name = 'test-parent'
@@ -36,4 +38,5 @@ include 'test-suite-sql-r2dbc'
 include 'test-suite-at-sql-jpa'
 include 'test-suite-python'
 include 'test-suite-scala'
+include 'test-suite-typescript'
 include 'test-type-pollution'
